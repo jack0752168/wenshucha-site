@@ -22,7 +22,8 @@
     "zhihu.com": "zhihu", "wechat.com": "wechat", "weixin.qq.com": "wechat",
     "deepseek.com": "deepseek", "kimi.com": "kimi", "moonshot.cn": "kimi",
     "doubao.com": "doubao", "yuanbao.tencent.com": "yuanbao", "qwen.com": "qwen",
-    "chatgpt.com": "chatgpt", "workbuddy.qq.com": "workbuddy", "so.com": "360",
+    "chatgpt.com": "chatgpt", "workbuddy.cn": "workbuddy", "workbuddy.qq.com": "workbuddy",
+    "so.com": "360",
     "sogou.com": "sogou", "quark.cn": "quark", "xiaohongshu.com": "xiaohongshu",
   };
 
