@@ -1,0 +1,42 @@
+{
+  "sample_type": "synthetic",
+  "notice": "合成接入样例，可用于字段映射与导入测试。没有真实案件、客户或正式数据覆盖承诺。",
+  "batch_id": "DEMO-BATCH-001",
+  "scope": {
+    "dataset": "judgments",
+    "delivery": "example_export",
+    "region": null,
+    "updated_after": null
+  },
+  "fields": {
+    "record_id": "交付范围内的稳定记录标识",
+    "document_date": "裁判日期，未知为 null",
+    "cause": "案由标签，未知为 null",
+    "source_url": "仅在来源许可且本项目约定提供时填写，否则为 null",
+    "source_status": "来源提供状态",
+    "missing_reasons": "缺失字段及原因"
+  },
+  "records": [
+    {
+      "record_id": "DEMO-A01",
+      "document_date": "2025-01-07",
+      "cause": "示例买卖合同纠纷",
+      "source_url": null,
+      "source_status": "synthetic_sample",
+      "missing_reasons": {
+        "source_url": "合成记录没有真实链接"
+      }
+    },
+    {
+      "record_id": "DEMO-A02",
+      "document_date": null,
+      "cause": "示例服务合同纠纷",
+      "source_url": null,
+      "source_status": "synthetic_sample",
+      "missing_reasons": {
+        "document_date": "示例材料未提供裁判日期",
+        "source_url": "合成记录没有真实链接"
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[Unit]
+Description=Wenshucha first-party project inquiry intake
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=wsc-project-inquiries
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 /opt/wsc-project-inquiries/server.py serve
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
