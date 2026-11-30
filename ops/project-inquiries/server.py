@@ -13,12 +13,15 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from time import monotonic
 
+import mail_queue
+
 PROJECTS = {"legal-data-integration", "judgment-data-entry"}
 BUDGETS = {"pending", "under-10k", "10k-50k", "50k-plus"}
 STAGES = ("new", "qualified", "quoted", "contracted", "delivered", "closed")
 SOURCES = set("direct internal unknown referral wechat baidu bing google zhihu baijiahao deepseek kimi doubao yuanbao qwen chatgpt workbuddy so sogou 360 quark xiaohongshu".split())
 ORIGIN = "https://www.wenshucha.com"
 PATH = "/api/project-inquiry"
+MAIL_PATH = PATH + "/internal/mail/"
 LOCAL_TZ = timezone(timedelta(hours=8))
 
 SCHEMA = """
@@ -54,6 +57,7 @@ def database():
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
     db.executescript(SCHEMA)
+    db.executescript(mail_queue.SCHEMA)
     return db
 
 
@@ -105,6 +109,8 @@ def save_inquiry(db, fields):
                VALUES (:id,:request_id,:digest,:created_at,:project,:company,:email,:need,
                        :budget,:source,:campaign,:qa)""", record
         )
+        if not record["qa"]:
+            mail_queue.enqueue(db, record["id"])
         return record["id"]
 
 
@@ -133,6 +139,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(405, error="method") if self.path == PATH else self.reply(404, error="path")
 
     def do_POST(self):
+        if self.path in (MAIL_PATH + "lease", MAIL_PATH + "finish"):
+            return self.do_mail()
         if self.path != PATH:
             return self.reply(404, error="path")
         if self.headers.get("Origin") != ORIGIN:
@@ -162,6 +170,29 @@ class Handler(BaseHTTPRequestHandler):
             print(type(error).__name__, getattr(error, "sqlite_errorname", ""), flush=True)
             return self.reply(503, error="storage")
         return self.reply(200, inquiry_id=inquiry_id)
+
+    def do_mail(self):
+        token = os.environ.get("WSC_PROJECT_MAIL_TOKEN", "")
+        key = self.headers.get("Authorization", "").encode()
+        if not token or not secrets.compare_digest(key, ("Bearer " + token).encode()):
+            return self.reply(401, error="auth")
+        if self.headers.get_content_type() != "application/json":
+            return self.reply(415, error="content_type")
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 1024:
+                return self.reply(413, error="size")
+            data = json.loads(self.rfile.read(length))
+            with closing(database()) as db:
+                if self.path.endswith("/lease"):
+                    return self.reply(200, job=mail_queue.lease(db))
+                accepted = mail_queue.finish(db, data)
+                return self.reply(200 if accepted else 409, acknowledged=accepted)
+        except (ValueError, UnicodeError, TimeoutError):
+            return self.reply(400, error="invalid")
+        except sqlite3.Error as error:
+            print(type(error).__name__, getattr(error, "sqlite_errorname", ""), flush=True)
+            return self.reply(503, error="storage")
 
 
 def payment(db, args):
@@ -194,6 +225,11 @@ def payment(db, args):
 
 
 def result(db, args):
+    if args.command == "mail-status":
+        return mail_queue.status(db)
+    if args.command == "queue-qa-mail":
+        mail_queue.queue_qa(db, args.id)
+        return {"queued": True}
     if args.command == "summary":
         rows = db.execute(
             """SELECT i.project,i.source,i.campaign,COUNT(*) AS inquiries,
@@ -247,6 +283,9 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     serve = commands.add_parser("serve")
     serve.add_argument("--port", type=int, default=8794)
+    commands.add_parser("mail-status")
+    qa_mail = commands.add_parser("queue-qa-mail")
+    qa_mail.add_argument("id")
     for command in ("summary", "list", "stage", "payment", "receipts"):
         sub = commands.add_parser(command)
         sub.add_argument("--qa", action="store_true")
@@ -262,8 +301,8 @@ def main():
                 sub.add_argument("--" + option, required=True)
     args = parser.parse_args()
     if args.command == "serve":
-        with closing(database()):
-            pass
+        with closing(database()) as db:
+            mail_queue.backfill(db)
         with HTTPServer(("127.0.0.1", args.port), Handler) as server:
             server.serve_forever()
     else:

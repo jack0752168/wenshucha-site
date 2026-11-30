@@ -8,6 +8,7 @@ DynamicUser=yes
 StateDirectory=wsc-project-inquiries
 StateDirectoryMode=0700
 UMask=0077
+EnvironmentFile=-/etc/wsc-project-inquiries.env
 ExecStart=/usr/bin/python3 /opt/wsc-project-inquiries/server.py serve
 Restart=on-failure
 RestartSec=3
