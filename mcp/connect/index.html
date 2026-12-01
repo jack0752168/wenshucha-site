@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文书查 MCP 接入指南：ChatGPT、Claude、WorkBuddy 与扣子</title>
+<meta name="description" content="文书查 MCP 提供 OAuth 授权和 API Key 两种接入方式，检索裁判文书并读取库内正文。按 ChatGPT、Claude、WorkBuddy、Cursor、扣子等客户端选择配置。">
+<style>*{box-sizing:border-box}body{margin:0;background:#f6f8fa;color:#233b50;font:16px/1.75 system-ui,-apple-system,"PingFang SC",sans-serif}header,main,footer{max-width:900px;margin:auto;padding:22px}header a{font-weight:700;color:#233b50;text-decoration:none}h1{font-size:32px;line-height:1.35;margin:12px 0}h2{font-size:24px;margin-top:0}h3{font-size:19px}p{margin:10px 0}section{background:white;border:1px solid #dde4e9;border-radius:14px;padding:26px;margin:20px 0}nav{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}nav a,.button{display:inline-block;padding:8px 14px;border-radius:8px;background:#233b50;color:white;text-decoration:none}a{color:#336b87}pre{padding:16px;overflow:auto;background:#eef2f5;border-radius:8px;font:14px/1.65 ui-monospace,monospace;max-width:100%}code{overflow-wrap:anywhere;word-break:break-word;font-size:14px}.url{display:block;padding:14px;background:#eef2f5;border-radius:8px;font:15px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}.note{border-left:4px solid #bd9344;padding-left:14px;color:#4e5d68}li{margin:10px 0}ol,ul{padding-left:25px}.muted,footer{color:#566675;font-size:14px}input,button{font:inherit}button{background:#233b50;color:white;border:0;border-radius:7px;padding:9px 15px;cursor:pointer}.matrix{display:grid;grid-template-columns:1fr 2fr;gap:0}.matrix div{padding:13px 6px;border-bottom:1px solid #dde4e9;overflow-wrap:anywhere}@media(max-width:540px){header,main,footer{padding:16px}section{padding:19px}h1{font-size:27px}h2{font-size:22px}.matrix{grid-template-columns:1fr}.matrix div:nth-child(odd){font-weight:700;border-bottom:0;padding-bottom:0}pre{font-size:12px}}</style></head>
+<body><header><a href="https://www.wenshucha.com/">文书查</a></header><main>
+<h1>在 AI 中检索裁判文书，读取库内正文</h1>
+<p>使用已有文书查 Key 接入。OAuth 授权和 API Key 调用共用原套餐额度、有效期与权限。</p>
+<nav><a href="#chatgpt">ChatGPT</a><a href="#claude">Claude</a><a href="#workbuddy">WorkBuddy</a><a href="#clients">Cursor / Claude Code</a><a href="#doubao">豆包与扣子</a></nav>
+<section id="chatgpt"><h2>ChatGPT：使用 OAuth 连接</h2>
+<ol><li>使用电脑浏览器打开 ChatGPT。在「应用 / 连接器」或 <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">Plugins</a> 中选择「添加自定义 MCP」。不同账号版本的菜单名称可能不同。</li>
+<li>名称填写「文书查」，服务器地址填写：<code class="url">https://mcp.wenshucha.com/chatgpt/mcp</code></li>
+<li>认证方式选择 <strong>OAuth</strong>。保留自动识别，不填写自建的 Client ID 或 Client Secret。支持动态客户端注册（DCR）。如果页面要求选择注册方式，请选择 DCR；未显示该选项时保留自动识别。暂不使用 CIMD。</li>
+<li>创建后点击「连接 / 授权」。在 <strong>mcp.wenshucha.com</strong> 的「连接文书查 MCP」页面粘贴您的专属 Key，点击「确认授权并返回」。不要把 Key 发进聊天。</li>
+<li>返回 ChatGPT，新建对话，在工具或 @ 菜单启用「文书查」。先用下面的例句验证。</li></ol>
+<pre>请使用文书查检索“买卖合同纠纷”，返回3个有正文的案例。
+再读取其中一篇裁判文书的库内正文，列出案号、法院和裁判内容。
+如果工具报错或正文不可用，请如实说明，不要编造。</pre>
+<p class="note">需使用允许添加自定义 MCP 的 ChatGPT 账号。企业工作区可能需要管理员允许。若没有添加入口或被管理员禁用，服务端无法代替账号权限。此接法不需要创建自定义 GPT 或配置 GPT Actions。</p>
+</section>
+<section id="claude"><h2>Claude：远程连接器</h2><ol><li>在 Claude 的「Customize / Settings → Connectors」中添加自定义连接器。</li><li>远程地址填写 <code>https://mcp.wenshucha.com/chatgpt/mcp</code>。</li><li>选择登录 / OAuth，按跳转页面输入原 Key，确认授权。</li><li>回到对话启用文书查，先检索再读取正文。</li></ol>
+<p>也可使用原 API Key 方式：地址 <code>https://mcp.wenshucha.com/mcp</code>，固定请求头 <code>x-api-key: 您的Key</code>。仅使用固定请求头时，在 Claude 中选择「No sign in」。</p>
+<p class="muted">Team / Enterprise 的连接器可能需要组织管理员先添加。</p></section>
+<section id="workbuddy"><h2>WorkBuddy：按 Key 连接</h2><p>可在连接器中查找「文书查」，按页面提示填入专属 Key。手动配置时使用：</p>
+<pre>{
+  "mcpServers": {
+    "wenshucha": {
+      "type": "streamableHttp",
+      "url": "https://mcp.wenshucha.com/mcp",
+      "headers": { "Authorization": "Bearer 您的文书查Key" },
+      "timeout": 60000
+    }
+  }
+}</pre><p>保存后信任并启用该连接器，在对话中明确要求「使用文书查检索并读取正文」。</p></section>
+<section id="clients"><h2>Cursor、Claude Code 等客户端</h2><h3>Cursor</h3><pre>{
+  "mcpServers": {
+    "wenshucha": {
+      "url": "https://mcp.wenshucha.com/mcp",
+      "headers": { "x-api-key": "您的文书查Key" }
+    }
+  }
+}</pre><h3>Claude Code</h3><pre>{
+  "mcpServers": {
+    "wenshucha": {
+      "type": "http",
+      "url": "https://mcp.wenshucha.com/mcp",
+      "headers": { "x-api-key": "您的文书查Key" }
+    }
+  }
+}</pre><p>其他支持远程 Streamable HTTP 与自定义请求头的客户端，可使用同一端点和 Key。不同客户端的 type 字段不通用，不要混贴。</p></section>
+<section id="doubao"><h2>豆包模型与扣子</h2><p><strong>扣子网页或桌面端：</strong>进入「扩展 → MCP → 添加自定义 MCP」，粘贴下方配置，再绑定给需要使用的 Agent。该 Agent 的模型是否可选豆包，以您的平台账号为准。</p>
+<pre>{
+  "mcpServers": {
+    "wenshucha": {
+      "url": "https://mcp.wenshucha.com/mcp",
+      "headers": { "x-api-key": "您的文书查Key" }
+    }
+  }
+}</pre>
+<p class="note">豆包模型可以通过支持 MCP / 工具调用的应用集成。豆包聊天 App 是否允许接入任意外部 MCP，需以平台实际开放入口为准；不要把扣子或火山方舟的接入等同于已在豆包 App 内接通。</p></section>
+<section id="more"><h2>Kimi、千问办公等平台</h2><h3>Kimi / Kimi Code</h3><p>Kimi 支持从 MCP 创建个人插件；Kimi Code 支持 HTTP 与 headers。可使用上方 Cursor 的 url / headers 配置，或在支持 OAuth 的入口使用新授权地址。具体入口参考 <a href="https://www.kimi.com/features/plugins">Kimi 官方插件说明</a>与 <a href="https://www.kimi.com/code/docs/kimi-code-cli/customization/mcp.html">Kimi Code MCP 文档</a>。不同 Kimi 模式可用插件的范围不同。</p><h3>千问办公 / Qoder CN</h3><p>在支持自定义 MCP 的连接器入口选择 Streamable HTTP，填入原地址 <code>https://mcp.wenshucha.com/mcp</code>，请求头填 <code>Authorization: Bearer 您的文书查Key</code>。<a href="https://help.aliyun.com/zh/document_detail/2925708.html">阿里官方文档</a>列出了千问办公与 Qoder CN 的配置入口。</p><p class="note">这些平台的配置与认证能力已有公开文档依据，但不等于已在您的平台账号内完成验收。普通豆包、元宝或其他聊天 App 若没有开放自定义 MCP，不能承诺仅粘贴一个地址便能使用；可选用支持相应模型的 MCP 客户端或 Agent 平台。</p></section>
+<section><h2>遇到问题</h2><ul><li><strong>OAuth 仍提示未注册：</strong>删除失败的连接，使用新地址 <code>/chatgpt/mcp</code> 重新创建；不要使用旧 <code>/mcp</code> 地址做 OAuth 授权。</li><li><strong>Key 已到期或无效：</strong>检查粘贴是否完整。OAuth 不会更改套餐或延长有效期。</li><li><strong>工具列表出现但没正文：</strong>先检索 <code>has_body=true</code> 的记录，再调用 <code>get_judgment</code>。个别记录正文不公开或库内缺失，需按返回状态说明。</li><li><strong>账号没有自定义 MCP 入口：</strong>请检查账号功能或工作区管理员设置，单纯更换文书查 Key 无法开启平台权限。</li></ul>
+<p>支持：商务电话 / 微信 <a href="tel:13168727779">131-6872-7779</a>；邮箱 <a href="mailto:chenjiaxin@wenshucha.com">chenjiaxin@wenshucha.com</a>。</p></section>
+<p class="muted">配置依据各平台公开文档。OAuth 协议、检索和正文分别验证；平台账号内的连接结果仍以实际授权与调用为准。更新：2026-12-01。</p>
+</main><footer>文书查 · 深圳星谱网络科技有限公司<br><a href="https://www.wenshucha.com/mcp/quickstart/">完整工具文档</a>　<a href="https://www.wenshucha.com/pricing/">套餐与额度</a></footer></body></html>

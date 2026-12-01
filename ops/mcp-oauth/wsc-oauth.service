@@ -1,0 +1,28 @@
+[Unit]
+Description=Wenshucha MCP OAuth gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wsc-oauth
+Group=wsc-oauth
+WorkingDirectory=/opt/wsc-oauth
+ExecStart=/usr/bin/node /opt/wsc-oauth/gateway.mjs
+Environment=NODE_ENV=production
+Environment=OAUTH_STATE_DIR=/var/lib/wsc-oauth
+Restart=on-failure
+RestartSec=3
+StateDirectory=wsc-oauth
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/wsc-oauth
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target
