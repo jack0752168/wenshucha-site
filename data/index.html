@@ -49,6 +49,10 @@ summary{font-weight:600;cursor:pointer;color:var(--navy)}
 .dis{color:var(--mut);font-size:13px;margin:30px 0;padding-top:16px;border-top:1px solid #e0e5ec}
 footer{background:var(--navy);color:#aab4c2;padding:26px 0;font-size:13px;margin-top:44px}
 footer a{color:#fff}
+@media (max-width:380px){
+  section p code{overflow-wrap:anywhere}
+  .cta a{max-width:100%;margin-inline:0;padding-inline:16px;overflow-wrap:anywhere}
+}
 </style>
 <script src="/assets/funnel-v1.js" defer></script>
 </head>
@@ -80,6 +84,7 @@ footer a{color:#fff}
     <p>文书查收录 <b>160,291,678 条</b>中国裁判文书记录(相异案号约 1.27 亿),时间覆盖 1985–2025 年、主体为 2010–2025 年,横跨<b>刑事、民事、行政、执行、国家赔偿</b>五大案件类型。数据均源自<b>中国裁判文书网</b>(wenshu.court.gov.cn)公开发布的生效文书,约 97.8% 的记录带真实案号,可凭「案号 + 法院 + 裁判日期」回官方平台自行核对(本库不提供原文链接)。支持按案由、地域、年份、法院层级切片交付。</p>
   </section>
 
+  <section id="enterprise-integration"><h2>企业自有法务系统：裁判文书数据采购与接入</h2><p>已有内部法务系统或知识库，可先核对 JSON 字段样品、数据范围与授权，再约定首次交付、离线更新和验收方式。</p><p><a href="/solutions/legal-data-integration/">查看企业法律数据接入、JSON 样品与项目询价 →</a></p></section>
   <section id="integrators"><h2>AI集成商：给最终客户本地交付法律知识库</h2><p>先确认最终客户、部署实例、数据范围与用途，再沟通存量/增量数据和检索接口。MCP在线订阅不自动包含本地落库或再分发授权。</p><p><a href="/solutions/legal-data-integrators/">查看集成商交付、样本验收与询价清单 →</a></p></section>
   <section id="mcp-citation-verification"><h2>法律 AI 生成的案号和判词引用，如何用 MCP 工具核验？</h2>
 <p>文书查 MCP 提供 verify_case_number 和 verify_quote，配合 get_judgment 读取可用库内正文。先传 caseNo 检查库内命中，再传同一 caseNo 与 quote 辅助匹配。not_found 只表示本库未核实，verified 只表示分词短语匹配，不证明法律观点或后续效力。</p>
