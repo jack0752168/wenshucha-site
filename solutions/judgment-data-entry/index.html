@@ -11,7 +11,7 @@
   <meta property="og:description" content="把手上成批的判决书、裁定书填进现有 Excel 案件台账，适合历史补录、分公司案件汇总和系统迁移。按模板提取字段，附原文位置和待复核清单。">
   <meta property="og:url" content="https://www.wenshucha.com/solutions/judgment-data-entry/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/project-inquiries.css?v=20261202c">
+  <link rel="stylesheet" href="/assets/project-inquiries.css?v=20261202d">
   <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
@@ -77,7 +77,7 @@
 }</script>
   <script defer src="/assets/funnel-v1.js"></script>
   <script defer src="/assets/project-inquiries.js?v=20261130a"></script>
-  <script type="module" src="/assets/project-demos.js?v=20261202c"></script>
+  <script type="module" src="/assets/project-demos.js?v=20261202d"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -90,7 +90,7 @@
       <h1 id="title">裁判文书自动录入</h1>
       <p class="lead"><strong>把手上的判决书、裁定书批量填进 Excel 案件台账。</strong> 按你们现在的表格提取案号、法院、日期、裁判结果等字段，交付可直接打开或导入的表格。拿不准的记录会单独标出，方便复核。</p>
       <div class="actions">
-        <a class="button primary" href="#demo">试用文书录入 Demo</a>
+        <a class="button primary" href="#demo" data-demo-start>一键试用文书录入</a>
         <a class="button secondary" href="#inquiry">提交项目询价</a>
       </div>
     </div>
@@ -123,22 +123,34 @@
       <p class="workflow-note">虚构示例。下载的 CSV 样品可用 Excel 打开，查看原文位置和复核原因。</p>
     </figure>
   </section>
-  <section class="panel demo" id="demo" data-project-demo="entry" aria-labelledby="demo-title">
-    <h2 id="demo-title">用一份自己的判决书试录台账</h2>
-    <p>粘贴一份文书正文，或选择一份可以复制文字的 PDF。看看案号、法院、裁判日期等能提取出哪些，核对原文，再下载一行台账。</p>
-    <p class="fine">文件和正文只在浏览器内处理。演示按文本规则提取，扫描件建议先转成文字。请核对结果和待复核项。</p>
+  <section class="panel demo" id="demo" data-project-demo="entry" aria-labelledby="demo-title" tabindex="-1">
+    <h2 id="demo-title">试试判决书怎么变成一行台账</h2>
+    <p>已填好一份虚构判决书。直接运行，就能看提取出的案号、法院、日期和裁判结果。</p>
     <div class="demo-controls">
-      <label class="field">文书正文（可以先脱敏）
-        <textarea data-demo-input rows="5" maxlength="60000" autocomplete="off" spellcheck="false" placeholder="可以粘贴判决书或裁定书全文，也可以先用虚构示例。"></textarea>
+      <label class="field demo-preset">预设文书
+        <select data-demo-preset>
+          <option value="judgment">民事判决书</option>
+          <option value="ruling">缺日期的裁定书</option>
+        </select>
       </label>
-      <label class="field demo-file">选择 PDF 或 TXT（不超过 8 MB，PDF 最多 20 页）
-        <input type="file" accept=".pdf,.txt,application/pdf,text/plain" data-demo-file>
-      </label>
+      <p class="demo-preset-preview" data-demo-preview></p>
       <div class="demo-actions">
-        <button class="button primary" data-demo-run type="button">提取台账字段</button>
-        <button class="button secondary" data-demo-sample type="button">用示例文书</button>
-        <button class="demo-clear" data-demo-clear type="button">清空</button>
+        <button class="button primary" data-demo-sample type="button">一键运行示例</button>
       </div>
+      <details class="demo-custom" data-demo-custom>
+        <summary>改用自己的文书或 PDF</summary>
+        <p class="fine">文件在浏览器内处理。请用可复制文字的 PDF 或粘贴正文，并核对待复核项。</p>
+        <label class="field">文书正文（可以先脱敏）
+          <textarea data-demo-input rows="5" maxlength="60000" autocomplete="off" spellcheck="false" placeholder="粘贴一份判决书或裁定书正文"></textarea>
+        </label>
+        <label class="field demo-file">选择 PDF 或 TXT（不超过 8 MB，PDF 最多 20 页）
+          <input type="file" accept=".pdf,.txt,application/pdf,text/plain" data-demo-file>
+        </label>
+        <div class="demo-actions">
+          <button class="button secondary" data-demo-run type="button">提取我的台账字段</button>
+          <button class="demo-clear" data-demo-clear type="button">清空输入</button>
+        </div>
+      </details>
       <p class="demo-status" data-demo-status role="status"></p>
       <div class="demo-output" data-demo-output hidden>
         <h3>台账预览及原文位置</h3>

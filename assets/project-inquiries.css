@@ -65,6 +65,12 @@ button:disabled{opacity:.72;cursor:wait}
 .demo{margin-bottom:26px;scroll-margin-top:16px}
 .demo-controls{padding:clamp(12px,2.5vw,20px);background:var(--wash);border-radius:9px}
 .demo-controls textarea{min-height:72px}
+.demo-preset{max-width:24rem}
+.demo-preset-preview{margin:7px 0 0;color:var(--muted);font-size:.87rem;overflow-wrap:anywhere}
+.demo-preset-preview:empty{display:none}
+.demo-custom{margin-top:14px;padding:9px 0 0}
+.demo-custom summary{color:var(--brand)}
+.demo-custom .fine{margin:8px 0 12px}
 .demo-file{margin-top:10px}
 .demo-file input{font-size:.84rem}
 .demo-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}

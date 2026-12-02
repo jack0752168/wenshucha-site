@@ -26,6 +26,27 @@ const sampleDocument = [
   "书记员 某某",
 ].join("\n");
 
+const mappingPresets = {
+  ledger: ["案件编号", "审理法院", "案由", "判决日期", "文书类型", "原文链接"],
+  library: ["记录编号", "案由", "文书类型", "裁判日期", "来源链接", "来源状态"],
+  api: ["case_number", "court_name", "cause", "judgment_date", "document_type", "source_url"],
+};
+
+const entryPresets = {
+  judgment: {
+    text: sampleDocument,
+    preview: "虚构文书 · 广东某人民法院 · 某甲公司与某乙公司的货款纠纷",
+  },
+  ruling: {
+    text: [
+      "浙江某人民法院", "民事裁定书", "（2025）示例执异2号",
+      "申请人：某丙公司。", "被申请人：某丁公司。",
+      "裁定如下：", "驳回申请。", "审判员 某某", "书记员 某某",
+    ].join("\n"),
+    preview: "虚构文书 · 原文缺少裁判日期，示例会将该字段留空并标为待复核",
+  },
+};
+
 function splitHeader(text, separator) {
   const values = [];
   let value = "";
@@ -239,6 +260,9 @@ if (demo) {
   const file = demo.querySelector("[data-demo-file]");
   const run = demo.querySelector("[data-demo-run]");
   const sample = demo.querySelector("[data-demo-sample]");
+  const preset = demo.querySelector("[data-demo-preset]");
+  const preview = demo.querySelector("[data-demo-preview]");
+  const custom = demo.querySelector("[data-demo-custom]");
   const clear = demo.querySelector("[data-demo-clear]");
   const status = demo.querySelector("[data-demo-status]");
   const output = demo.querySelector("[data-demo-output]");
@@ -336,13 +360,27 @@ if (demo) {
     }
   }
 
+  function loadPreset(showOutput) {
+    if (input.disabled) return;
+    file.value = "";
+    custom.open = false;
+    if (mapping) {
+      const columns = mappingPresets[preset.value];
+      preview.textContent = columns.join(" · ");
+      input.value = columns.join(",");
+    } else {
+      const document = entryPresets[preset.value];
+      preview.textContent = document.preview;
+      input.value = document.text;
+    }
+    if (showOutput) render();
+  }
+
   run.addEventListener("click", render);
   input.addEventListener("input", reset);
-  sample.addEventListener("click", () => {
-    file.value = "";
-    input.value = mapping ? "案件编号,审理法院,案由,判决日期,原文链接,内部标签" : sampleDocument;
-    render();
-  });
+  sample.addEventListener("click", () => loadPreset(true));
+  preset.addEventListener("change", () => loadPreset(true));
+  document.querySelector("[data-demo-start]").addEventListener("click", () => loadPreset(true));
   clear.addEventListener("click", () => {
     file.value = "";
     input.value = "";
@@ -366,7 +404,7 @@ if (demo) {
       message("文件超过 " + (mapping ? 1 : 8) + " MB，请缩小文件再试。", true);
       return;
     }
-    const controls = [input, file, run, sample, clear];
+    const controls = [input, file, run, sample, preset, clear];
     controls.forEach(control => { control.disabled = true; });
     message("正在浏览器内读取文件…");
     try {
@@ -382,4 +420,5 @@ if (demo) {
       controls.forEach(control => { control.disabled = false; });
     }
   });
+  loadPreset(window.location.hash === "#demo");
 }
