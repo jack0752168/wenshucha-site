@@ -11,7 +11,7 @@
   <meta property="og:description" content="把手上成批的判决书、裁定书填进现有 Excel 案件台账，适合历史补录、分公司案件汇总和系统迁移。按模板提取字段，附原文位置和待复核清单。">
   <meta property="og:url" content="https://www.wenshucha.com/solutions/judgment-data-entry/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/project-inquiries.css?v=20261202a">
+  <link rel="stylesheet" href="/assets/project-inquiries.css?v=20261202b">
   <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
@@ -93,14 +93,33 @@
         <a class="button secondary" href="sample.csv" download>下载台账样品（CSV）</a>
       </div>
     </div>
-    <figure class="panel sample">
-      <figcaption>看一份裁定书怎么变成一行台账</figcaption>
-      <dl>
-        <div><dt>原文摘录</dt><dd>裁定如下：驳回申请。</dd></div>
-        <div><dt>填入台账</dt><dd>在“裁判结果”一栏填入“驳回申请”</dd></div>
-        <div><dt>待复核项</dt><dd>裁判日期缺失，保留为空</dd></div>
-      </dl>
-      <p>虚构示例。下载的 CSV 可用 Excel 打开，查看原文位置和复核状态。</p>
+    <figure class="panel workflow">
+      <figcaption>一份裁定书怎样变成一行台账</figcaption>
+      <ol class="workflow-steps" role="list">
+        <li>提供文书</li>
+        <li>按模板提取</li>
+        <li>交付台账</li>
+      </ol>
+      <div class="document-flow">
+        <div class="workflow-window">
+          <div class="workflow-bar">裁定书原文</div>
+          <blockquote class="document-excerpt">
+            <p>裁定如下</p>
+            <p><mark>驳回申请</mark>。</p>
+            <p class="workflow-note">示例第 3 段</p>
+          </blockquote>
+        </div>
+        <span class="workflow-arrow" aria-hidden="true"></span>
+        <div class="workflow-window">
+          <div class="workflow-bar">Excel 台账</div>
+          <table class="ledger-preview" aria-label="台账示例行">
+            <thead><tr><th scope="col">裁判结果</th><th scope="col">裁判日期</th></tr></thead>
+            <tbody><tr><td><mark>驳回申请</mark></td><td aria-label="未填写">—</td></tr></tbody>
+          </table>
+          <p class="review-note"><strong>待复核</strong> 原文未写明裁判日期，台账留空。</p>
+        </div>
+      </div>
+      <p class="workflow-note">虚构示例。下载的 CSV 样品可用 Excel 打开，查看原文位置和复核原因。</p>
     </figure>
   </section>
   <section class="panel info scenarios" aria-labelledby="scenarios">
@@ -112,7 +131,7 @@
       </div>
       <div>
         <h3>汇总分公司每月新增案件</h3>
-        <p>各分公司定期发来文书。总部按统一口径收一张表，抽查时能回到原文，缺失或有歧义的记录集中复核。</p>
+        <p>分公司各自发来判决书和裁定书。总部收到一份统一格式的 Excel 台账，需要时按原文位置抽查，待复核记录集中处理。</p>
       </div>
       <div>
         <h3>给新案件系统准备导入表</h3>

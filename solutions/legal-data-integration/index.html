@@ -11,7 +11,7 @@
   <meta property="og:description" content="在企业现有的法务系统里查判决，让内部 AI 助手查案例，或把指定范围的裁判文书批量导入知识库。先用 JSON 样品核对字段，再按项目接入。">
   <meta property="og:url" content="https://www.wenshucha.com/solutions/legal-data-integration/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/project-inquiries.css?v=20261202a">
+  <link rel="stylesheet" href="/assets/project-inquiries.css?v=20261202b">
   <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
@@ -93,14 +93,29 @@
         <a class="button secondary" href="sample.json" download>下载数据样品（JSON）</a>
       </div>
     </div>
-    <figure class="panel sample">
-      <figcaption>先看一条裁判文书数据怎么交付</figcaption>
-      <dl>
-        <div><dt>案由</dt><dd>示例买卖合同纠纷</dd></div>
-        <div><dt>裁判日期</dt><dd>2025 年 1 月 7 日</dd></div>
-        <div><dt>来源状态</dt><dd>虚构记录，无真实来源链接</dd></div>
-      </dl>
-      <p>下载文件可核对字段能否匹配你们的系统。正式交付会标明来源状态和字段缺失原因。</p>
+    <figure class="panel workflow">
+      <figcaption>在企业自己的案件系统里查判决</figcaption>
+      <ol class="workflow-steps" role="list">
+        <li>选查询条件</li>
+        <li>查询文书库</li>
+        <li>原系统显示</li>
+      </ol>
+      <div class="workflow-window">
+        <div class="workflow-bar">企业案件系统 <span>案例查询</span></div>
+        <div class="workflow-body">
+          <dl class="query-conditions">
+            <div><dt>案由</dt><dd>买卖合同纠纷</dd></div>
+            <div><dt>地区</dt><dd>广东</dd></div>
+            <div><dt>年份</dt><dd>近三年</dd></div>
+          </dl>
+          <div class="query-result">
+            <p><strong>货款结算纠纷判决</strong></p>
+            <p>广东某法院 · 2025 年 1 月 7 日</p>
+            <p>记录 DEMO-A01 · 来源链接未提供</p>
+          </div>
+        </div>
+      </div>
+      <p class="workflow-note">使用示意，案例为虚构。返回字段和可提供的原文范围按项目确认。</p>
     </figure>
   </section>
   <section class="panel info scenarios" aria-labelledby="scenarios">
@@ -112,11 +127,11 @@
       </div>
       <div>
         <h3>让内部 AI 助手查案例</h3>
-        <p>直接问“类似的欠款纠纷，法院看了哪些证据？”，让助手先查相关案例，把能核对的文书带回来。适合通过 MCP 接入。</p>
+        <p>问助手“类似的欠款纠纷，法院看了哪些证据？”通过 MCP 接入后，助手可以先查文书，再把可核对的来源带回来。</p>
       </div>
       <div>
         <h3>给知识库补一批历史文书</h3>
-        <p>比如把近三年指定地区的买卖合同纠纷文书导入内部知识库，供团队查阅。适合按约定范围批量交付文件。</p>
+        <p>比如把近三年广东的买卖合同判决导入知识库。先用 JSON 样品试导入，再交付约定范围的文书。</p>
       </div>
     </div>
   </section>
