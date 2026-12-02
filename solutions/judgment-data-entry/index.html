@@ -11,7 +11,7 @@
   <meta property="og:description" content="把手上成批的判决书、裁定书填进现有 Excel 案件台账，适合历史补录、分公司案件汇总和系统迁移。按模板提取字段，附原文位置和待复核清单。">
   <meta property="og:url" content="https://www.wenshucha.com/solutions/judgment-data-entry/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/project-inquiries.css?v=20261202d">
+  <link rel="stylesheet" href="/assets/project-inquiries.css?v=20261202f">
   <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
@@ -77,7 +77,7 @@
 }</script>
   <script defer src="/assets/funnel-v1.js"></script>
   <script defer src="/assets/project-inquiries.js?v=20261130a"></script>
-  <script type="module" src="/assets/project-demos.js?v=20261202e"></script>
+  <script type="module" src="/assets/project-demos.js?v=20261202f"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -88,9 +88,9 @@
   <section class="hero" aria-labelledby="title">
     <div>
       <h1 id="title">裁判文书自动录入</h1>
-      <p class="lead"><strong>把手上的判决书、裁定书批量填进 Excel 案件台账。</strong> 按你们现在的表格提取案号、法院、日期、裁判结果等字段，交付可直接打开或导入的表格。拿不准的记录会单独标出，方便复核。</p>
+      <p class="lead"><strong>把一批判决书和裁定书整理成你们现有的案件台账。</strong> 保留原来的列名和顺序。每条结果都能回查原文，缺失或有歧义的记录进入复核清单。</p>
       <div class="actions">
-        <a class="button primary" href="#demo" data-demo-start>一键试用文书录入</a>
+        <a class="button primary" href="#demo" data-enterprise-start>一键试用批量录入</a>
         <a class="button secondary" href="#inquiry">提交项目询价</a>
       </div>
     </div>
@@ -123,7 +123,37 @@
       <p class="workflow-note">虚构示例。下载的 CSV 样品可用 Excel 打开，查看原文位置和复核原因。</p>
     </figure>
   </section>
-  <section class="panel demo" id="demo" data-project-demo="entry" aria-labelledby="demo-title" tabindex="-1">
+  <section class="panel demo" id="demo" data-enterprise-demo="batch" aria-labelledby="batch-demo-title" tabindex="-1">
+    <h2 id="batch-demo-title">把分公司发来的两份文书汇进同一份台账</h2>
+    <p>两份虚构文书共用一套企业模板。其中一份缺裁判日期，试试看它会去哪张表。</p>
+    <div class="demo-controls">
+      <ol class="workflow-steps" role="list"><li>选文件</li><li>核对原文</li><li>导出两张表</li></ol>
+      <div class="demo-actions"><button class="button primary" type="button" data-batch-sample>一键处理两份文书</button></div>
+      <details class="demo-custom" data-batch-custom>
+        <summary>用自己的表头和一批文书</summary>
+        <p class="fine">先改表头，也可以选最多 5 份 PDF 或 TXT。每份最多 8 MB，PDF 最多 20 页。文件只在浏览器内处理。</p>
+        <label class="field">案件系统的表头<textarea data-batch-headers rows="2" maxlength="3000" autocomplete="off" spellcheck="false">案件编号,审理法院,裁判日期,原告,被告,裁判结果</textarea></label>
+        <label class="field demo-file">选择文书文件<input type="file" data-batch-files multiple accept=".pdf,.txt,application/pdf,text/plain"></label>
+        <p class="fine">未选文件时，用两份示例文书验证你的表头。</p>
+        <div class="demo-actions"><button class="button secondary" type="button" data-batch-run>按这个模板处理</button></div>
+      </details>
+      <p class="demo-status" data-batch-status role="status"></p>
+      <div class="demo-output" data-batch-output hidden>
+        <h3>逐份查看结果和原文</h3>
+        <div data-batch-documents></div>
+        <div class="demo-actions">
+          <button class="button secondary" type="button" data-batch-download>下载可试导入的台账 CSV</button>
+          <button class="button secondary" type="button" data-batch-review>下载待复核清单</button>
+        </div>
+      </div>
+    </div>
+    <p class="demo-sample fine">预检只确认模板字段能否填齐。正式交付按客户模板抽样核对字段，再试导入。</p>
+    <div class="demo-actions">
+      <a class="button primary" href="#inquiry">提交批量试跑需求</a>
+      <a class="demo-link" href="#single-demo" data-demo-start>只试一份正文或 PDF</a>
+    </div>
+  </section>
+  <section class="panel demo" id="single-demo" data-project-demo="entry" aria-labelledby="demo-title" tabindex="-1">
     <h2 id="demo-title">试试判决书怎么变成一行台账</h2>
     <p>已填好一份虚构判决书。直接运行，就能看提取出的案号、法院、日期和裁判结果。</p>
     <div class="demo-controls">
@@ -180,8 +210,8 @@
   </section>
   <div class="grid">
     <section class="panel info" aria-labelledby="delivery">
-      <h2 id="delivery">项目怎么做</h2>
-      <p>告诉我们大约有多少份文书、现在用什么表格、哪些栏必须填。先用少量脱敏样本核对，再处理整批授权材料。</p>
+      <h2 id="delivery">怎样验收你们的一批文书</h2>
+      <p>提供现用表头和少量脱敏文书，约定必填字段、原文核对和试导入规则。样本验收通过后，再按项目处理授权批次。</p>
       <ul>
         <li><strong>对齐每一列的口径。</strong> 比如表里的“判决金额”填法院判付额，还是另有定义，先一起确认。</li>
         <li><strong>交付表格和待复核记录。</strong> 有出处的字段标明原文位置，缺失或有歧义的记录注明原因。</li>

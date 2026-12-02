@@ -255,6 +255,25 @@ async function readPdf(data) {
   }
 }
 
+async function readDemoFile(file, mapping = false) {
+  const extension = file.name.split(".").pop().toLowerCase();
+  if (!(mapping ? ["csv", "json"] : ["txt", "pdf"]).includes(extension)) {
+    throw new Error(mapping ? "请选择 CSV 或 JSON 文件。" : "请选择 PDF 或 TXT 文件。");
+  }
+  const limit = mapping ? 1 : 8;
+  if (file.size > limit * 1024 * 1024) throw new Error("文件超过 " + limit + " MB，请缩小文件再试。");
+  const buffer = await file.arrayBuffer();
+  const text = extension === "pdf" ? await readPdf(buffer) : decodeFile(buffer);
+  if (!mapping && text.length > 60000) throw new Error("正文超过 60,000 字符，请选一段重试。");
+  if (!text.trim()) throw new Error("没有读到可处理的文字。");
+  return text;
+}
+
+function demoFileError(error) {
+  if (error.name === "PasswordException") return "此 PDF 有密码保护，请复制可读取的正文后重试。";
+  return /[\u3400-\u9fff]/.test(error.message) ? error.message : "无法读取文件，请换一份文件，或复制文字后粘贴。";
+}
+
 function downloadCsv(filename, rows) {
   const csv = rows.map(row => row.map(item => {
     const text = String(item ?? "");
@@ -414,30 +433,215 @@ if (demo) {
     if (!selected) return;
     reset();
     file.value = "";
-    const extension = selected.name.split(".").pop().toLowerCase();
-    if (!(mapping ? ["csv", "json"] : ["txt", "pdf"]).includes(extension)) {
-      message(mapping ? "请选择 CSV 或 JSON 文件。" : "请选择 PDF 或 TXT 文件，或粘贴文书文字。", true);
-      return;
-    }
-    if (selected.size > (mapping ? 1 : 8) * 1024 * 1024) {
-      message("文件超过 " + (mapping ? 1 : 8) + " MB，请缩小文件再试。", true);
-      return;
-    }
     const controls = [input, file, run, sample, preset, clear];
     controls.forEach(control => { control.disabled = true; });
     message("正在浏览器内读取文件…");
     try {
-      const buffer = await selected.arrayBuffer();
-      const text = extension === "pdf" ? await readPdf(buffer) : decodeFile(buffer);
-      if (!mapping && text.length > 60000) throw new Error("正文超过 60,000 字符，请粘贴部分正文重试。");
+      const text = await readDemoFile(selected, mapping);
       input.value = mapping ? templateHeaders(text).map(value => '"' + value.replace(/"/g, '""') + '"').join(",") : text;
       render();
     } catch (error) {
-      const reason = error.name === "PasswordException" ? "此 PDF 有密码保护，请复制可读取的正文后重试。" : error.message;
-      message(/[\u3400-\u9fff]/.test(reason) ? reason : "无法读取文件，请换一份文件，或复制文字后粘贴。", true);
+      message(demoFileError(error), true);
     } finally {
       controls.forEach(control => { control.disabled = false; });
     }
   });
-  loadPreset(window.location.hash === "#demo");
+  loadPreset(window.location.hash === "#" + demo.id);
 }
+
+function withText(tag, text, className = "") {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+function setupIntegrationDemo(panel) {
+  const cases = [
+    { caseNo: "（2025）演示民初1号", title: "买卖合同货款纠纷判决", court: "广东某人民法院", province: "广东", judgmentDate: "2025-01-07", cause: "买卖合同纠纷" },
+    { caseNo: "（2025）演示民初2号", title: "租赁合同租金纠纷判决", court: "浙江某人民法院", province: "浙江", judgmentDate: "2025-08-14", cause: "租赁合同纠纷" },
+    { caseNo: "（2024）演示民初3号", title: "买卖合同货款结算纠纷判决", court: "广东某人民法院", province: "广东", judgmentDate: "2024-11-18", cause: "买卖合同纠纷" },
+  ];
+  const keyword = panel.querySelector("[data-case-keyword]");
+  const province = panel.querySelector("[data-case-province]");
+  const year = panel.querySelector("[data-case-year]");
+  const status = panel.querySelector("[data-case-status]");
+  const output = panel.querySelector("[data-case-output]");
+  const results = panel.querySelector("[data-case-results]");
+  const response = panel.querySelector("[data-case-response]");
+
+  function run() {
+    const q = keyword.value.trim();
+    const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const matched = cases.filter(item => {
+      const searchable = [item.title, item.cause, item.caseNo, item.court].join(" ").toLowerCase();
+      return (!province.value || item.province === province.value) &&
+        (!year.value || item.judgmentDate.startsWith(year.value)) &&
+        tokens.every(token => searchable.includes(token));
+    });
+    results.replaceChildren();
+    for (const item of matched) {
+      const card = withText("div", "", "query-result");
+      card.append(
+        withText("strong", item.title),
+        withText("p", item.caseNo + " · " + item.court),
+        withText("p", item.judgmentDate + " · " + item.cause),
+        withText("p", "来源状态：合成样本，没有原文链接"),
+      );
+      results.append(card);
+    }
+    const request = {
+      q,
+      ...(province.value && { province: province.value }),
+      ...(year.value && { year_from: Number(year.value), year_to: Number(year.value) }),
+    };
+    response.textContent = JSON.stringify({
+      request,
+      response: {
+        demo: true,
+        total: matched.length,
+        results: matched.map(item => ({ ...item, source_url: null, source_status: "synthetic_sample" })),
+      },
+    }, null, 2);
+    status.textContent = matched.length ? "找到 " + matched.length + " 条示例记录。" : "没有符合条件的示例记录，请换一组查询条件。";
+    output.hidden = false;
+  }
+
+  panel.querySelector("[data-case-run]").addEventListener("click", run);
+  keyword.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.isComposing) run();
+  });
+  for (const field of [keyword, province, year]) {
+    field.addEventListener("input", () => {
+      if (!output.hidden) status.textContent = "条件已更改，点查询更新结果。";
+      output.hidden = true;
+    });
+  }
+  document.querySelector("[data-enterprise-start]").addEventListener("click", run);
+  if (window.location.hash === "#demo") run();
+}
+
+function setupBatchDemo(panel) {
+  const sampleFiles = [
+    { name: "分公司甲-判决书.txt（示例）", text: entryPresets.judgment.text },
+    { name: "分公司乙-裁定书.txt（示例）", text: entryPresets.ruling.text },
+  ];
+  const aliases = [
+    "案号,案件编号,案件号,case_no,case_number",
+    "法院,审理法院,裁判法院,审判法院,法院名称,court,court_name",
+    "文书类型,文书种类,document_type",
+    "裁判日期,判决日期,裁定日期,judgment_date,document_date",
+    "原告,申请人,原告/申请人,上诉人,plaintiff",
+    "被告,被申请人,被告/被申请人,被上诉人,defendant",
+    "裁判结果,判决结果,裁定结果,判项,ruling",
+  ].map(group => group.split(",").map(normalizedHeader));
+  const headers = panel.querySelector("[data-batch-headers]");
+  const files = panel.querySelector("[data-batch-files]");
+  const sample = panel.querySelector("[data-batch-sample]");
+  const submit = panel.querySelector("[data-batch-run]");
+  const status = panel.querySelector("[data-batch-status]");
+  const output = panel.querySelector("[data-batch-output]");
+  const documents = panel.querySelector("[data-batch-documents]");
+  const ledgerButton = panel.querySelector("[data-batch-download]");
+  const reviewButton = panel.querySelector("[data-batch-review]");
+  let ledger = [];
+  let review = [];
+
+  function reset() {
+    output.hidden = true;
+    documents.replaceChildren();
+    ledger = [];
+    review = [];
+    status.textContent = "";
+    status.removeAttribute("data-error");
+  }
+
+  function documentRow(name, checked, reviewReason) {
+    const card = withText("details", "", "batch-document");
+    const needsReview = reviewReason || checked.some(column => !column.field?.value);
+    const title = withText("summary", "");
+    title.append(withText("span", name), withText("span", needsReview ? "待复核" : "字段齐全，可试导入", needsReview ? "batch-state needs-review" : "batch-state"));
+    card.append(title);
+    if (reviewReason) card.append(withText("p", reviewReason, "batch-error"));
+    for (const { label, field } of checked) {
+      const row = withText("div", "", "demo-row");
+      const provenance = field?.value
+        ? "输入文本第 " + (field.lines || [field.line]).map(index => index + 1).join("、") + " 行 · " + field.excerpt.slice(0, 160)
+        : field?.note || (field ? "原文未确认" : "表头未匹配");
+      row.append(withText("strong", label), withText("span", field?.value || "留空"), withText("small", provenance));
+      card.append(row);
+    }
+    documents.append(card);
+  }
+
+  async function run(useDefault) {
+    if (submit.disabled) return;
+    reset();
+    if (useDefault) {
+      headers.value = headers.defaultValue;
+      files.value = "";
+      panel.querySelector("[data-batch-custom]").open = false;
+    }
+    const selected = Array.from(files.files);
+    const batch = selected.length ? selected : sampleFiles;
+    let columns;
+    try {
+      if (selected.length > 5) throw new Error("一次最多试 5 份文书，请减少文件数量。");
+      columns = templateHeaders(headers.value);
+    } catch (error) {
+      status.textContent = error.message;
+      status.setAttribute("data-error", "");
+      return;
+    }
+    const indexes = columns.map(column => aliases.findIndex(group => group.includes(normalizedHeader(column))));
+    const controls = [headers, files, sample, submit];
+    controls.forEach(control => { control.disabled = true; });
+    ledger = [columns];
+    review = [["文件名", "案号", "待复核字段", "原因"]];
+    try {
+      for (const [position, item] of batch.entries()) {
+        status.textContent = "正在处理 " + (position + 1) + "／" + batch.length + " 份文书…";
+        let fields;
+        try {
+          const text = typeof item.text === "string" ? item.text : await readDemoFile(item);
+          fields = extractFields(text);
+        } catch (error) {
+          const reason = demoFileError(error);
+          review.push([item.name, "", "整份文书", reason]);
+          documentRow(item.name, [], reason);
+          continue;
+        }
+        const checked = columns.map((label, index) => ({ label, field: fields[indexes[index]] }));
+        const missing = checked.filter(column => !column.field?.value);
+        if (missing.length) {
+          const reasons = missing.map(({ label, field }) => label + "：" + (field?.note || (field ? "原文未确认" : "表头未匹配")));
+          review.push([item.name, fields[0].value || "", missing.map(item => item.label).join("、"), reasons.join("；")]);
+        } else {
+          ledger.push(checked.map(({ field }) => field.value));
+        }
+        documentRow(item.name, checked);
+      }
+      const ready = ledger.length - 1;
+      const pending = review.length - 1;
+      status.textContent = "处理 " + batch.length + " 份文书，" + ready + " 份可试导入，" + pending + " 份待复核。";
+      ledgerButton.disabled = ready === 0;
+      reviewButton.disabled = pending === 0;
+      output.hidden = false;
+    } finally {
+      controls.forEach(control => { control.disabled = false; });
+    }
+  }
+
+  sample.addEventListener("click", () => run(true));
+  submit.addEventListener("click", () => run(false));
+  headers.addEventListener("input", reset);
+  files.addEventListener("change", reset);
+  ledgerButton.addEventListener("click", () => downloadCsv("文书查-台账试导入.csv", ledger));
+  reviewButton.addEventListener("click", () => downloadCsv("文书查-待复核清单.csv", review));
+  document.querySelector("[data-enterprise-start]").addEventListener("click", () => run(true));
+  if (window.location.hash === "#demo") run(true);
+}
+
+const enterpriseDemo = document.querySelector("[data-enterprise-demo]");
+if (enterpriseDemo?.dataset.enterpriseDemo === "integration") setupIntegrationDemo(enterpriseDemo);
+if (enterpriseDemo?.dataset.enterpriseDemo === "batch") setupBatchDemo(enterpriseDemo);

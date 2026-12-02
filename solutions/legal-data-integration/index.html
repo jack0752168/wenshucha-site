@@ -11,7 +11,7 @@
   <meta property="og:description" content="在企业现有的法务系统里查判决，让内部 AI 助手查案例，或把指定范围的裁判文书批量导入知识库。先用 JSON 样品核对字段，再按项目接入。">
   <meta property="og:url" content="https://www.wenshucha.com/solutions/legal-data-integration/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/project-inquiries.css?v=20261202d">
+  <link rel="stylesheet" href="/assets/project-inquiries.css?v=20261202f">
   <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
@@ -77,7 +77,7 @@
 }</script>
   <script defer src="/assets/funnel-v1.js"></script>
   <script defer src="/assets/project-inquiries.js?v=20261130a"></script>
-  <script type="module" src="/assets/project-demos.js?v=20261202e"></script>
+  <script type="module" src="/assets/project-demos.js?v=20261202f"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -88,11 +88,10 @@
   <section class="hero" aria-labelledby="title">
     <div>
       <h1 id="title">企业法律数据接入</h1>
-      <p class="lead"><strong>让法务在自己的系统里查判决、找案例。</strong> 如果你们已经有案件系统、知识库或 AI 助手，可以把文书查的裁判文书按需接进去，供同事在原来的工具里使用。</p>
+      <p class="lead"><strong>让你的法务系统直接查到裁判文书。</strong> 你们继续用自己的案件系统。我们按约定范围提供文书数据，和 IT 对齐字段、来源和更新方式，再用一条真实业务流程验收。</p>
       <div class="actions">
-        <a class="button primary" href="#demo" data-demo-start>一键试用字段对接</a>
-        <a class="button secondary" href="#mcp-demo">用自己的问题试 MCP</a>
-        <a class="demo-link" href="#inquiry">提交项目询价</a>
+        <a class="button primary" href="#demo" data-enterprise-start>一键试用企业系统查询</a>
+        <a class="button secondary" href="#inquiry">提交对接需求</a>
       </div>
     </div>
     <figure class="panel workflow">
@@ -120,7 +119,37 @@
       <p class="workflow-note">使用示意，案例为虚构。返回字段和可提供的原文范围按项目确认。</p>
     </figure>
   </section>
-  <section class="panel demo" id="demo" data-project-demo="mapping" aria-labelledby="demo-title" tabindex="-1">
+  <section class="panel demo" id="demo" data-enterprise-demo="integration" aria-labelledby="integration-demo-title" tabindex="-1">
+    <h2 id="integration-demo-title">在现有案件系统里查一份判决</h2>
+    <p>你在处理货款纠纷，想查同地区的判决。点一次查询，看法务收到什么、IT 收到什么。</p>
+    <div class="workflow-window">
+      <div class="workflow-bar">企业案件系统 <span>裁判文书查询</span></div>
+      <div class="demo-controls">
+        <div class="integration-filters">
+          <label class="field">案由或关键词<input data-case-keyword value="买卖合同" maxlength="80"></label>
+          <label class="field">地区<select data-case-province><option value="广东">广东</option><option value="浙江">浙江</option><option value="">不限</option></select></label>
+          <label class="field">裁判年份<select data-case-year><option value="2025">2025</option><option value="2024">2024</option><option value="">不限</option></select></label>
+        </div>
+        <div class="demo-actions"><button class="button primary" type="button" data-case-run>查询示例判决</button></div>
+        <p class="demo-status" data-case-status role="status"></p>
+        <div class="demo-output" data-case-output hidden>
+          <h3>在原系统看到的结果</h3>
+          <div data-case-results></div>
+          <details class="demo-custom">
+            <summary>查看请求条件和接口回传示例</summary>
+            <pre class="integration-response" data-case-response></pre>
+          </details>
+        </div>
+      </div>
+    </div>
+    <p class="demo-sample fine">此处查询本页的虚构样本。正式接口的字段、来源和正文范围会在项目试接时确认。</p>
+    <div class="demo-actions">
+      <a class="button primary" href="#inquiry">提交我的接入需求</a>
+      <a class="button secondary" href="#field-demo" data-demo-start>用我的表头验字段</a>
+      <a class="demo-link" href="#mcp-demo">已有 AI 助手，实测 MCP</a>
+    </div>
+  </section>
+  <section class="panel demo" id="field-demo" data-project-demo="mapping" aria-labelledby="demo-title" tabindex="-1">
     <h2 id="demo-title">试试裁判文书怎么填进你的表格</h2>
     <p>已填好常用表头。点一次，用虚构文书演示字段怎样对上，结果可下载。</p>
     <div class="demo-controls">
@@ -188,8 +217,8 @@
   </section>
   <div class="grid">
     <section class="panel info" aria-labelledby="delivery">
-      <h2 id="delivery">项目怎么做</h2>
-      <p>告诉我们你想在哪个系统里用、要查哪类文书。可以先下载样品，让法务和负责接入的同事一起看。</p>
+      <h2 id="delivery">怎样试接你们的系统</h2>
+      <p>请法务给一个真实查询任务，再由 IT 提供测试环境或接口要求。先在你们的系统里验一条流程，确认后再谈正式范围和更新。</p>
       <ul>
         <li><strong>先定数据范围。</strong> 确认地区、年份、案由、所需字段和使用授权。</li>
         <li><strong>先试查询或导入。</strong> 用样本检查能否查到所需案例、字段是否对得上、来源能否回查。</li>
@@ -203,7 +232,7 @@
       </section>
     </section>
     <section class="panel inquiry" id="inquiry" aria-labelledby="inquiry-title">
-      <h2 id="inquiry-title">提交项目询价</h2>
+      <h2 id="inquiry-title">提交对接需求</h2>
       <p class="fine">说一下你们现有的系统、想查的文书和大致范围。请勿填写真实案号、当事人信息或上传案件材料。</p>
       <form data-project-inquiry="legal-data-integration" method="post" action="/api/project-inquiry">
         <label class="field">企业名称<input name="company" autocomplete="organization" minlength="2" maxlength="100" required></label>

@@ -89,6 +89,17 @@ button:disabled{opacity:.72;cursor:wait}
 .demo-row .needs-review{color:#785222}
 .demo-row select{padding:5px;font-size:.85rem}
 .demo-sample{margin:10px 0 0;font-size:.88rem}
+.integration-filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:10px}
+[data-case-results] .query-result+.query-result{margin-top:8px}
+.integration-response{margin:8px 0 0;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font-size:.8rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.batch-document{padding:7px 0}
+.batch-document summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;overflow-wrap:anywhere;font-size:.92rem}
+.batch-document summary::-webkit-details-marker{display:none}
+.batch-document summary::before{content:"›";color:var(--brand);font-size:1.2rem;line-height:1}
+.batch-document[open] summary::before{transform:rotate(90deg)}
+.batch-state{padding:3px 7px;border-radius:5px;background:#dcebe3;color:var(--brand);font-size:.78rem}
+.batch-state.needs-review{background:#fff0d3;color:#6b4820}
+.batch-error{padding-left:14px;color:#785222;font-size:.85rem}
 .faq{margin-top:20px}
 details{padding:9px 0;border-top:1px solid var(--line)}
 summary{cursor:pointer;font-weight:650}
@@ -106,4 +117,4 @@ textarea{min-height:105px;resize:vertical}
 footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:.875rem}
 footer p{margin:6px 0}
 @media(max-width:720px){.wrap{width:calc(100% - 28px)}main{padding-block:24px 32px}.hero,.grid,.scenario-list{grid-template-columns:1fr}.hero,.grid{gap:20px}.hero{margin-bottom:25px}.inquiry{grid-row:1}}
-@media(max-width:520px){.demo-row{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:5px 10px}.demo-row small{grid-column:1/-1}}
+@media(max-width:520px){.demo-row{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:5px 10px}.demo-row small{grid-column:1/-1}.integration-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.integration-filters label:first-child{grid-column:1/-1}}
