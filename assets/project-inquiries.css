@@ -13,7 +13,6 @@ nav a{font-size:.9rem;padding:4px 0}
 main{padding-block:42px 52px}
 .hero,.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:start}
 .hero{align-items:center;margin-bottom:45px}
-.kicker{color:var(--brand);font-size:.875rem;font-weight:700;margin:0 0 8px}
 h1,h2,h3,p{margin-top:0}
 h1{font-size:clamp(1.9rem,4.5vw,3.25rem);line-height:1.2;letter-spacing:-.035em;margin-bottom:16px}
 h2{font-size:1.48rem;line-height:1.35;margin-bottom:12px}
@@ -36,6 +35,10 @@ dt{font-size:.9rem;color:var(--muted)}dd{margin:0}
 .info p{color:var(--muted)}
 .info ul{padding-left:1.2rem}
 .info li{margin-bottom:10px}
+.scenarios{margin-bottom:26px}
+.scenario-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.scenario-list>div{background:var(--wash);border-radius:8px;padding:14px}
+.scenario-list p{margin-bottom:0}
 .faq{margin-top:20px}
 details{padding:9px 0;border-top:1px solid var(--line)}
 summary{cursor:pointer;font-weight:650}
@@ -52,5 +55,5 @@ textarea{min-height:105px;resize:vertical}
 .status:empty{display:none}
 footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:.875rem}
 footer p{margin:6px 0}
-@media(max-width:720px){.wrap{width:calc(100% - 28px)}main{padding-block:24px 32px}.hero,.grid{grid-template-columns:1fr;gap:20px}.hero{margin-bottom:25px}.inquiry{grid-row:1}}
+@media(max-width:720px){.wrap{width:calc(100% - 28px)}main{padding-block:24px 32px}.hero,.grid,.scenario-list{grid-template-columns:1fr}.hero,.grid{gap:20px}.hero{margin-bottom:25px}.inquiry{grid-row:1}}
 @media(max-width:380px){.sample dl div{grid-template-columns:75px minmax(0,1fr)}}

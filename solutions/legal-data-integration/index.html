@@ -4,21 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>企业法律数据接入｜裁判文书 API 与批量导入 · 文书查</title>
-  <meta name="description" content="面向企业法务、合规及数据团队，按项目交付可追溯的裁判文书数据接入、字段映射与抽样验收。下载 JSON 样品，提交企业询价。">
+  <meta name="description" content="在企业现有的法务系统里查判决，让内部 AI 助手查案例，或把指定范围的裁判文书批量导入知识库。先用 JSON 样品核对字段，再按项目接入。">
   <link rel="canonical" href="https://www.wenshucha.com/solutions/legal-data-integration/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="企业法律数据接入｜裁判文书 API 与批量导入 · 文书查">
-  <meta property="og:description" content="面向企业法务、合规及数据团队，按项目交付可追溯的裁判文书数据接入、字段映射与抽样验收。下载 JSON 样品，提交企业询价。">
+  <meta property="og:description" content="在企业现有的法务系统里查判决，让内部 AI 助手查案例，或把指定范围的裁判文书批量导入知识库。先用 JSON 样品核对字段，再按项目接入。">
   <meta property="og:url" content="https://www.wenshucha.com/solutions/legal-data-integration/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/project-inquiries.css">
+  <link rel="stylesheet" href="/assets/project-inquiries.css?v=20261202a">
   <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Service",
       "name": "企业法律数据接入",
-      "description": "面向企业法务、合规及数据团队，按项目交付可追溯的裁判文书数据接入、字段映射与抽样验收。下载 JSON 样品，提交企业询价。",
+      "description": "在企业现有的法务系统里查判决，让内部 AI 助手查案例，或把指定范围的裁判文书批量导入知识库。先用 JSON 样品核对字段，再按项目接入。",
       "url": "https://www.wenshucha.com/solutions/legal-data-integration/",
       "serviceType": "企业法律数据接入",
       "provider": {
@@ -86,33 +86,48 @@
 <main class="wrap">
   <section class="hero" aria-labelledby="title">
     <div>
-      <p class="kicker">企业项目</p>
       <h1 id="title">企业法律数据接入</h1>
-      <p class="lead">把裁判文书接进企业自己的案件系统、知识库或数据仓库。先用样品对齐字段、来源和验收标准，再按需谈批量交付、API 或 MCP 接入。</p>
+      <p class="lead"><strong>让法务在自己的系统里查判决、找案例。</strong> 如果你们已经有案件系统、知识库或 AI 助手，可以把文书查的裁判文书按需接进去，供同事在原来的工具里使用。</p>
       <div class="actions">
         <a class="button primary" href="#inquiry">提交项目询价</a>
-        <a class="button secondary" href="sample.json" download>下载 JSON 样品</a>
+        <a class="button secondary" href="sample.json" download>下载数据样品（JSON）</a>
       </div>
     </div>
     <figure class="panel sample">
-      <figcaption>交付样品预览</figcaption>
+      <figcaption>先看一条裁判文书数据怎么交付</figcaption>
       <dl>
-        <div><dt>交付批次</dt><dd>DEMO-BATCH-001</dd></div>
-        <div><dt>来源状态</dt><dd>样品无真实链接，正式交付标记来源状态</dd></div>
-        <div><dt>示例字段</dt><dd>记录 ID、案由、裁判日期、来源与批次</dd></div>
-        <div><dt>缺失字段</dt><dd>保留 null，单列缺失原因</dd></div>
+        <div><dt>案由</dt><dd>示例买卖合同纠纷</dd></div>
+        <div><dt>裁判日期</dt><dd>2025 年 1 月 7 日</dd></div>
+        <div><dt>来源状态</dt><dd>虚构记录，无真实来源链接</dd></div>
       </dl>
-      <p>合成样品包含字段字典与两条记录，可用于导入测试。</p>
+      <p>下载文件可核对字段能否匹配你们的系统。正式交付会标明来源状态和字段缺失原因。</p>
     </figure>
+  </section>
+  <section class="panel info scenarios" aria-labelledby="scenarios">
+    <h2 id="scenarios">你可以用它做什么</h2>
+    <div class="scenario-list">
+      <div>
+        <h3>在案件系统里找相似判决</h3>
+        <p>收到一宗货款纠纷，法务在原系统按案由、地区和年份找相似案例，再核对案号和来源。适合通过 API 接入。</p>
+      </div>
+      <div>
+        <h3>让内部 AI 助手查案例</h3>
+        <p>直接问“类似的欠款纠纷，法院看了哪些证据？”，让助手先查相关案例，把能核对的文书带回来。适合通过 MCP 接入。</p>
+      </div>
+      <div>
+        <h3>给知识库补一批历史文书</h3>
+        <p>比如把近三年指定地区的买卖合同纠纷文书导入内部知识库，供团队查阅。适合按约定范围批量交付文件。</p>
+      </div>
+    </div>
   </section>
   <div class="grid">
     <section class="panel info" aria-labelledby="delivery">
-      <h2 id="delivery">适用团队与交付范围</h2>
-      <p>企业法务、合规及负责内部系统接入的数据团队。适合已有知识库、案件系统或数据仓库，需要补充裁判文书检索或导入的团队。</p>
+      <h2 id="delivery">项目怎么做</h2>
+      <p>告诉我们你想在哪个系统里用、要查哪类文书。可以先下载样品，让法务和负责接入的同事一起看。</p>
       <ul>
-        <li><strong>字段与来源清单</strong> · 对齐文书范围、覆盖情况、字段含义、缺失原因及使用授权。</li>
-        <li><strong>按范围交付</strong> · 按用途选批量文件、API 或 MCP，交付形式、频率和增量范围写入项目清单。</li>
-        <li><strong>抽样验收</strong> · 用约定样本验收字段映射、重复记录、来源可追溯性和缺失标记。</li>
+        <li><strong>先定数据范围。</strong> 确认地区、年份、案由、所需字段和使用授权。</li>
+        <li><strong>先试查询或导入。</strong> 用样本检查能否查到所需案例、字段是否对得上、来源能否回查。</li>
+        <li><strong>按约定交付。</strong> 在项目里确认接入方式、覆盖范围和是否需要持续更新。</li>
       </ul>
       <section class="faq" aria-labelledby="faq">
         <h3 id="faq">常见问题</h3>
@@ -123,11 +138,11 @@
     </section>
     <section class="panel inquiry" id="inquiry" aria-labelledby="inquiry-title">
       <h2 id="inquiry-title">提交项目询价</h2>
-      <p class="fine">先提供数量、用途和交付要求。请勿填写真实案号、当事人信息或上传案件材料。</p>
+      <p class="fine">说一下你们现有的系统、想查的文书和大致范围。请勿填写真实案号、当事人信息或上传案件材料。</p>
       <form data-project-inquiry="legal-data-integration" method="post" action="/api/project-inquiry">
         <label class="field">企业名称<input name="company" autocomplete="organization" minlength="2" maxlength="100" required></label>
         <label class="field">联系邮箱<input type="email" name="email" autocomplete="email" maxlength="160" required></label>
-        <label class="field">项目描述<textarea name="need" minlength="10" maxlength="800" placeholder="例如：内部知识库需接入近三年的某类裁判文书，希望先验证字段和增量更新。" required></textarea></label>
+        <label class="field">项目描述<textarea name="need" minlength="10" maxlength="800" placeholder="例如，想在内部案件系统查近三年的买卖合同纠纷判决，需要案号和原文来源。" required></textarea></label>
         <label class="field">预计预算
           <select name="budget"><option value="pending">待确认</option><option value="under-10k">1 万元以下</option><option value="10k-50k">1 万–5 万元</option><option value="50k-plus">5 万元以上</option></select>
         </label>
