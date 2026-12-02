@@ -11,7 +11,7 @@
   <meta property="og:description" content="在企业现有的法务系统里查判决，让内部 AI 助手查案例，或把指定范围的裁判文书批量导入知识库。先用 JSON 样品核对字段，再按项目接入。">
   <meta property="og:url" content="https://www.wenshucha.com/solutions/legal-data-integration/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/project-inquiries.css?v=20261202b">
+  <link rel="stylesheet" href="/assets/project-inquiries.css?v=20261202c">
   <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
@@ -77,6 +77,7 @@
 }</script>
   <script defer src="/assets/funnel-v1.js"></script>
   <script defer src="/assets/project-inquiries.js?v=20261130a"></script>
+  <script type="module" src="/assets/project-demos.js?v=20261202c"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -89,8 +90,9 @@
       <h1 id="title">企业法律数据接入</h1>
       <p class="lead"><strong>让法务在自己的系统里查判决、找案例。</strong> 如果你们已经有案件系统、知识库或 AI 助手，可以把文书查的裁判文书按需接进去，供同事在原来的工具里使用。</p>
       <div class="actions">
-        <a class="button primary" href="#inquiry">提交项目询价</a>
-        <a class="button secondary" href="sample.json" download>下载数据样品（JSON）</a>
+        <a class="button primary" href="#mcp-demo">用自己的问题试 MCP</a>
+        <a class="button secondary" href="#demo">试用字段对接 Demo</a>
+        <a class="demo-link" href="#inquiry">提交项目询价</a>
       </div>
     </div>
     <figure class="panel workflow">
@@ -117,6 +119,42 @@
       </div>
       <p class="workflow-note">使用示意，案例为虚构。返回字段和可提供的原文范围按项目确认。</p>
     </figure>
+  </section>
+  <section class="panel demo" id="mcp-demo" aria-labelledby="mcp-demo-title">
+    <h2 id="mcp-demo-title">在自己的 AI 助手里查真实裁判文书</h2>
+    <p>按指南把文书查 MCP 接入常用的 AI 工具，再问一个你们实际遇到的问题。比如可以试下面这句。</p>
+    <blockquote class="demo-prompt">用文书查找广东近三年买卖合同纠纷的裁判文书。列出案号和法院，再读一篇有正文的文书，找出法院采信了哪些交货证据，并给出相应原文。</blockquote>
+    <div class="demo-actions">
+      <a class="button primary" href="/mcp/connect/">按你的 AI 工具接入</a>
+      <a class="button secondary" href="/mcp/quickstart/">查看公开试用 Key</a>
+    </div>
+    <p class="demo-sample fine">真实检索在你选用的 AI 工具里发起，受试用额度和库内正文可用情况限制。下方字段 Demo 用于检查导入格式。</p>
+  </section>
+  <section class="panel demo" id="demo" data-project-demo="mapping" aria-labelledby="demo-title">
+    <h2 id="demo-title">用你们的表头试一次数据对接</h2>
+    <p>填入案件系统要接收的列名。页面会建议对应的文书字段，你可以调整，再下载一行按自己模板生成的 CSV。</p>
+    <p class="fine">只读取模板列名。文件和输入在浏览器内处理，演示用虚构文书数据生成结果。</p>
+    <div class="demo-controls">
+      <label class="field">从 Excel 复制第一行表头，或直接输入列名
+        <textarea data-demo-input rows="2" maxlength="200000" autocomplete="off" spellcheck="false" placeholder="案件编号,审理法院,案由,判决日期,原文链接"></textarea>
+      </label>
+      <label class="field demo-file">也可以选一份 CSV 或 JSON 模板（不超过 1 MB）
+        <input type="file" accept=".csv,.json,text/csv,application/json" data-demo-file>
+      </label>
+      <div class="demo-actions">
+        <button class="button primary" data-demo-run type="button">生成对接预览</button>
+        <button class="button secondary" data-demo-sample type="button">用示例表头</button>
+        <button class="demo-clear" data-demo-clear type="button">清空</button>
+      </div>
+      <p class="demo-status" data-demo-status role="status"></p>
+      <div class="demo-output" data-demo-output hidden>
+        <h3>你的列名对应哪些文书字段</h3>
+        <div data-demo-rows></div>
+        <button class="button secondary" data-demo-download type="button">下载按此表头生成的 CSV</button>
+      </div>
+    </div>
+    <p class="demo-sample"><a href="sample.json" download>下载原始数据样品（JSON）</a></p>
+    <noscript><p class="fine">开启 JavaScript 后可在浏览器内试用，仍可以直接下载样品。</p></noscript>
   </section>
   <section class="panel info scenarios" aria-labelledby="scenarios">
     <h2 id="scenarios">你可以用它做什么</h2>

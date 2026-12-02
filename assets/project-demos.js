@@ -1,0 +1,385 @@
+const mappingFields = [
+  { label: "记录 ID", sample: "DEMO-A01", names: "记录ID,记录编号,record_id,id" },
+  { label: "案号", sample: "（2025）示例民初1号", names: "案号,案件编号,案件号,案号编号,case_no,case_number,case_id" },
+  { label: "法院", sample: "广东某人民法院", names: "法院,审理法院,裁判法院,审判法院,法院名称,court,court_name" },
+  { label: "案由", sample: "买卖合同纠纷", names: "案由,案件案由,案件事由,纠纷类型,cause,cause_of_action" },
+  { label: "裁判日期", sample: "2025-01-07", names: "裁判日期,判决日期,裁定日期,结案日期,document_date,judgment_date,decision_date,date" },
+  { label: "文书类型", sample: "民事判决书", names: "文书类型,文书种类,文书名称,document_type" },
+  { label: "原文链接", sample: "", names: "原文链接,来源链接,来源URL,文书链接,source_url,document_url,url" },
+  { label: "来源状态", sample: "合成样品，无真实来源", names: "来源状态,source_status" },
+];
+
+const entryLabels = ["案号", "法院", "文书类型", "裁判日期", "原告／申请人", "被告／被申请人", "裁判结果"];
+const sampleDocument = [
+  "广东某人民法院",
+  "民事判决书",
+  "（2025）示例民初1号",
+  "原告：某甲公司。",
+  "被告：某乙公司。",
+  "",
+  "判决如下：",
+  "一、被告某乙公司支付示例货款。",
+  "二、驳回原告其余诉讼请求。",
+  "",
+  "审判员 某某",
+  "二〇二五年一月七日",
+  "书记员 某某",
+].join("\n");
+
+function splitHeader(text, separator) {
+  const values = [];
+  let value = "";
+  let quoted = false;
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index];
+    if (char === '"') {
+      if (quoted && text[index + 1] === '"') {
+        value += '"';
+        index++;
+      } else if (quoted || !value.trim()) {
+        quoted = !quoted;
+      } else {
+        value += char;
+      }
+    } else if (!quoted && char === separator) {
+      values.push(value.trim());
+      value = "";
+    } else if (!quoted && (char === "\n" || char === "\r")) {
+      break;
+    } else {
+      value += char;
+    }
+  }
+  if (quoted) throw new Error("表头里的引号没有配对，请检查后重试。");
+  return [...values, value.trim()];
+}
+
+function templateHeaders(text) {
+  const source = text.replace(/^\uFEFF/, "").trim();
+  if (!source) throw new Error("请粘贴列名、选择模板，或先用示例表头。");
+  let headers;
+  if (/^[{\[]/.test(source)) {
+    let data;
+    try {
+      data = JSON.parse(source);
+    } catch {
+      throw new Error("JSON 无法读取，请检查文件格式或改用 CSV。");
+    }
+    const row = data.fields ?? data.records?.[0] ?? (Array.isArray(data) ? data[0] : data);
+    if (Array.isArray(data) && data.every(item => typeof item === "string")) {
+      headers = data;
+    } else if (Array.isArray(row) && row.every(item => typeof item === "string")) {
+      headers = row;
+    } else if (row && typeof row === "object" && !Array.isArray(row)) {
+      headers = Object.keys(row);
+    } else {
+      throw new Error("请提供含列名的 JSON 对象、记录数组或列名数组。");
+    }
+  } else {
+    // Prefer Excel's tab-separated clipboard format, then ordinary CSV.
+    headers = splitHeader(source, "\t");
+    if (headers.length === 1) headers = splitHeader(source, ",");
+    if (headers.length === 1) headers = splitHeader(source, "，");
+  }
+  headers = headers.map(name => name.trim());
+  if (!headers.length || headers.length > 32 || headers.some(name => !name || name.length > 80)) {
+    throw new Error("请提供 1 至 32 个列名，每个列名不超过 80 个字符，且不要留空。");
+  }
+  if (new Set(headers).size !== headers.length) throw new Error("列名有重复，请修改后再试。");
+  return headers;
+}
+
+function normalizedHeader(name) {
+  return name.normalize("NFKC").toLowerCase().replace(/[\s_-]/g, "");
+}
+
+function suggestedField(header) {
+  const name = normalizedHeader(header);
+  return mappingFields.findIndex(field => field.names.split(",").some(alias => normalizedHeader(alias) === name));
+}
+
+function dateValue(raw) {
+  const digits = "〇一二三四五六七八九";
+  const digit = char => /[零○]/.test(char) ? 0 : digits.indexOf(char);
+  const value = part => {
+    if (!part) return NaN;
+    if (/^\d+$/.test(part)) return Number(part);
+    if (!part.includes("十")) return Number(Array.from(part, digit).join(""));
+    const [tens, units] = part.split("十");
+    return (tens ? digit(tens) : 1) * 10 + (units ? digit(units) : 0);
+  };
+  const parts = raw.replace(/\s/g, "").match(
+    /^(?:(\d{4}|\p{Script=Han}{4})年([\d一二三四五六七八九十]+)月([\d一二三四五六七八九十]+)[日号]|(\d{4})[-/.](\d{1,2})[-/.](\d{1,2}))$/u
+  );
+  if (!parts) return "";
+  const [year, month, day] = (parts[1] ? parts.slice(1, 4) : parts.slice(4)).map(value);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (year < 1900 || year > 2100 || date.getUTCMonth() + 1 !== month || date.getUTCDate() !== day) return "";
+  return date.toISOString().slice(0, 10);
+}
+
+function extractFields(text) {
+  const lines = text.replace(/\r\n?/g, "\n").split("\n").map(line => line.trim());
+  const header = lines.slice(0, 36);
+  function first(pattern, candidates = header) {
+    for (const [index, line] of candidates.entries()) {
+      const match = pattern.exec(line);
+      if (match) return { value: match[1].trim(), line: index, excerpt: line };
+    }
+    return {};
+  }
+  const caseNumber = first(/((?:\(|（)\s*(?:19|20)\d{2}\s*(?:\)|）)[\u3400-\u9fffa-zA-Z0-9\s-]{1,38}?号)/);
+  if (caseNumber.value) caseNumber.value = caseNumber.value.replace(/\s/g, "");
+  const court = first(/^(?:法院\s*[:：]\s*)?([^\n:：。；]{2,35}人民法院)$/);
+  const type = first(/^(?:文书类型\s*[:：]\s*)?((?:民\s*事|刑\s*事|行\s*政|执\s*行|国\s*家\s*赔\s*偿)?\s*(?:判\s*决|裁\s*定|决\s*定|调\s*解)\s*书)$/);
+  if (type.value) type.value = type.value.replace(/\s/g, "");
+  const plaintiff = first(/^(?:原告|再审申请人|申请执行人|申请人|上诉人|公诉机关)\s*(?:[（(][^）)]{1,16}[）)]\s*)?[：:]\s*([^，,。；;]{1,100})/);
+  const defendant = first(/^(?:被告人|被告|被申请人|被执行人|被上诉人|被申诉人)\s*(?:[（(][^）)]{1,16}[）)]\s*)?[：:]\s*([^，,。；;]{1,100})/);
+
+  const resultStart = [];
+  const dateMatches = [];
+  const matchResult = /^(?:判决|裁定|决定|裁判)如下\s*[:：]?\s*(.*)$/;
+  lines.forEach((line, index) => {
+    const start = matchResult.exec(line);
+    if (start) resultStart.push({ index, value: start[1] });
+    const label = /^(?:裁判日期|判决日期|裁定日期|落款日期)\s*[:：]\s*(.+)$/.exec(line);
+    if (label || index >= lines.length - 24) {
+      const date = dateValue(label?.[1] || line);
+      if (date) dateMatches.push({ value: date, line: index, excerpt: line, labeled: Boolean(label) });
+    }
+  });
+  const labeledDates = dateMatches.filter(match => match.labeled);
+  const possibleDates = labeledDates.length ? labeledDates : dateMatches;
+  const date = new Set(possibleDates.map(match => match.value)).size > 1
+    ? { note: "出现多个可能的日期，请核对裁判落款。" } : possibleDates[0] || {};
+
+  let result = {};
+  if (resultStart.length > 1) {
+    result = { note: "发现多处裁判结果，请核对本案判项。" };
+  } else if (resultStart.length === 1) {
+    const start = resultStart[0];
+    const contents = [start.value];
+    for (const line of lines.slice(start.index + 1)) {
+      if (/^(?:如不服|本[判裁]决为|本裁定为|如果未按|审\s*判[长员]|书\s*记\s*员|法官助理|人民陪审员)/.test(line) || dateValue(line)) break;
+      if (line) contents.push(line);
+    }
+    const value = contents.filter(Boolean).join("\n");
+    result = value.length > 1600
+      ? { note: "裁判结果较长，请回原文核对后录入。" }
+      : { value, line: start.index, excerpt: [lines[start.index], start.value ? "" : contents[1]].filter(Boolean).join(" ") };
+  }
+  return [caseNumber, court, type, date, plaintiff, defendant, result];
+}
+
+function decodeFile(buffer) {
+  const signature = new Uint8Array(buffer, 0, Math.min(buffer.byteLength, 2));
+  if (signature[0] === 0xff && signature[1] === 0xfe) return new TextDecoder("utf-16le").decode(buffer);
+  if (signature[0] === 0xfe && signature[1] === 0xff) return new TextDecoder("utf-16be").decode(buffer);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+  } catch {
+    return new TextDecoder("gb18030", { fatal: true }).decode(buffer);
+  }
+}
+
+async function readPdf(data) {
+  // The pinned Mozilla distribution and its worker are hosted with this site.
+  const base = new URL("./pdfjs-6.5.438/", import.meta.url);
+  const { getDocument, GlobalWorkerOptions } = await import(new URL("pdf.min.js", base).href);
+  GlobalWorkerOptions.workerSrc = new URL("pdf.worker.min.js", base).href;
+  const task = getDocument({
+    data,
+    cMapUrl: new URL("cmaps/", base).href,
+    cMapPacked: true,
+    isEvalSupported: false,
+    useWasm: false,
+    disableFontFace: true,
+    enableXfa: false,
+  });
+  try {
+    const pdf = await task.promise;
+    if (pdf.numPages > 20) throw new Error("PDF 超过 20 页，请选一段正文粘贴试用。");
+    const pages = [];
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      const page = await pdf.getPage(pageNumber);
+      const { items } = await page.getTextContent();
+      const text = items.map(item => (item.str || "") + (item.hasEOL ? "\n" : "")).join("");
+      // Some embedded Chinese fonts return compatibility radicals for body characters.
+      pages.push(text.replace(/[\u2E80-\u2FDF\uF900-\uFAFF]/gu, char => char === "⺠" ? "民" : char.normalize("NFKC")));
+      page.cleanup();
+    }
+    const text = pages.join("\n").trim();
+    if (!text) throw new Error("未读到 PDF 文字。扫描件请先转成可复制的文本再试。");
+    return text;
+  } finally {
+    await task.destroy();
+  }
+}
+
+function downloadCsv(filename, rows) {
+  const csv = rows.map(row => row.map(item => {
+    const text = String(item ?? "");
+    const safe = /^[\s\uFEFF]*[=+\-@＝＋－＠]|^[\t\r\n]/u.test(text) ? "'" + text : text;
+    return '"' + safe.replace(/"/g, '""') + '"';
+  }).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+const demo = document.querySelector("[data-project-demo]");
+if (demo) {
+  const mapping = demo.dataset.projectDemo === "mapping";
+  const input = demo.querySelector("[data-demo-input]");
+  const file = demo.querySelector("[data-demo-file]");
+  const run = demo.querySelector("[data-demo-run]");
+  const sample = demo.querySelector("[data-demo-sample]");
+  const clear = demo.querySelector("[data-demo-clear]");
+  const status = demo.querySelector("[data-demo-status]");
+  const output = demo.querySelector("[data-demo-output]");
+  const rows = demo.querySelector("[data-demo-rows]");
+  const download = demo.querySelector("[data-demo-download]");
+  let csvRows = [];
+
+  function message(text, error = false) {
+    status.textContent = text;
+    status.toggleAttribute("data-error", error);
+  }
+
+  function reset() {
+    rows.replaceChildren();
+    csvRows = [];
+    output.hidden = true;
+    message("");
+  }
+
+  function row(label, value, detail) {
+    const wrapper = document.createElement("div");
+    const title = document.createElement("strong");
+    wrapper.className = "demo-row";
+    title.textContent = label;
+    wrapper.append(title, value, detail);
+    rows.append(wrapper);
+  }
+
+  function renderMapping(headers) {
+    const selections = headers.map(header => {
+      const select = document.createElement("select");
+      const detail = document.createElement("small");
+      select.setAttribute("aria-label", header.slice(0, 80) + "对应的文书字段");
+      select.add(new Option("留空／待匹配", "-1"));
+      mappingFields.forEach((field, index) => select.add(new Option(field.label, index)));
+      select.value = suggestedField(header);
+      row(header, select, detail);
+      return { select, detail };
+    });
+    function refresh() {
+      let matches = 0;
+      const values = selections.map(({ select, detail }) => {
+        const field = mappingFields[select.value];
+        if (field) matches++;
+        detail.textContent = field ? (field.sample || "此示例的来源链接为空") : "未匹配，导出时留空";
+        detail.classList.toggle("needs-review", !field);
+        return field?.sample || "";
+      });
+      csvRows = [headers, values];
+      message("已匹配 " + matches + "／" + headers.length + " 列。可调整字段，CSV 会保留你的原始列名。");
+    }
+    selections.forEach(({ select }) => select.addEventListener("change", refresh));
+    refresh();
+  }
+
+  function renderEntry(fields) {
+    let recognized = 0;
+    fields.forEach((field, index) => {
+      const value = document.createElement("span");
+      const detail = document.createElement("small");
+      value.textContent = field.value || "留空";
+      if (field.value) {
+        recognized++;
+        detail.textContent = "输入文本第 " + (field.line + 1) + " 行 · " + field.excerpt.slice(0, 180);
+      } else {
+        detail.textContent = "待复核 · " + (field.note || "未在正文中确认");
+        detail.className = "needs-review";
+      }
+      row(entryLabels[index], value, detail);
+    });
+    csvRows = [
+      [...entryLabels, "待复核字段", "原文位置（输入文本行号）"],
+      [
+        ...fields.map(field => field.value || ""),
+        fields.map((field, index) => field.value ? "" : entryLabels[index]).filter(Boolean).join("、"),
+        fields.map((field, index) => field.value ? entryLabels[index] + " 第 " + (field.line + 1) + " 行" : "").filter(Boolean).join("；"),
+      ],
+    ];
+    message("提取 " + recognized + "／" + entryLabels.length + " 项。请复核结果和留空字段。");
+  }
+
+  function render() {
+    reset();
+    try {
+      if (mapping) {
+        renderMapping(templateHeaders(input.value));
+      } else {
+        if (!input.value.trim()) throw new Error("请粘贴文书正文、选择文件，或先用示例。");
+        if (input.value.length > 60000) throw new Error("正文超过 60,000 字符，请选一段重试。");
+        renderEntry(extractFields(input.value));
+      }
+      output.hidden = false;
+    } catch (error) {
+      message(error.message, true);
+    }
+  }
+
+  run.addEventListener("click", render);
+  input.addEventListener("input", reset);
+  sample.addEventListener("click", () => {
+    file.value = "";
+    input.value = mapping ? "案件编号,审理法院,案由,判决日期,原文链接,内部标签" : sampleDocument;
+    render();
+  });
+  clear.addEventListener("click", () => {
+    file.value = "";
+    input.value = "";
+    reset();
+    input.focus();
+  });
+  download.addEventListener("click", () => {
+    if (csvRows.length) downloadCsv(mapping ? "文书查-字段对接示例.csv" : "文书查-案件台账.csv", csvRows);
+  });
+  file.addEventListener("change", async () => {
+    const selected = file.files[0];
+    if (!selected) return;
+    reset();
+    file.value = "";
+    const extension = selected.name.split(".").pop().toLowerCase();
+    if (!(mapping ? ["csv", "json"] : ["txt", "pdf"]).includes(extension)) {
+      message(mapping ? "请选择 CSV 或 JSON 文件。" : "请选择 PDF 或 TXT 文件，或粘贴文书文字。", true);
+      return;
+    }
+    if (selected.size > (mapping ? 1 : 8) * 1024 * 1024) {
+      message("文件超过 " + (mapping ? 1 : 8) + " MB，请缩小文件再试。", true);
+      return;
+    }
+    const controls = [input, file, run, sample, clear];
+    controls.forEach(control => { control.disabled = true; });
+    message("正在浏览器内读取文件…");
+    try {
+      const buffer = await selected.arrayBuffer();
+      const text = extension === "pdf" ? await readPdf(buffer) : decodeFile(buffer);
+      if (!mapping && text.length > 60000) throw new Error("正文超过 60,000 字符，请粘贴部分正文重试。");
+      input.value = mapping ? templateHeaders(text).map(value => '"' + value.replace(/"/g, '""') + '"').join(",") : text;
+      render();
+    } catch (error) {
+      const reason = error.name === "PasswordException" ? "此 PDF 有密码保护，请复制可读取的正文后重试。" : error.message;
+      message(/[\u3400-\u9fff]/.test(reason) ? reason : "无法读取文件，请换一份文件，或复制文字后粘贴。", true);
+    } finally {
+      controls.forEach(control => { control.disabled = false; });
+    }
+  });
+}
