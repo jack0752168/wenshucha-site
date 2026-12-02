@@ -142,29 +142,47 @@ function dateValue(raw) {
 function extractFields(text) {
   const lines = text.replace(/\r\n?/g, "\n").split("\n").map(line => line.trim());
   const header = lines.slice(0, 36);
-  function first(pattern, candidates = header) {
-    for (const [index, line] of candidates.entries()) {
+  function first(pattern) {
+    for (const [index, line] of header.entries()) {
       const match = pattern.exec(line);
       if (match) return { value: match[1].trim(), line: index, excerpt: line };
     }
     return {};
+  }
+  function parties(pattern) {
+    const matches = [];
+    for (const [index, line] of header.entries()) {
+      if (/^(?:本院|经审理|原告(?:诉称|请求|主张|诉请|认为)|被告(?:辩称|认为|答辩))/.test(line)) break;
+      const match = pattern.exec(line);
+      if (!match) continue;
+      const value = match[2].trim();
+      if (!value || (!match[1] && /^(?:的|与|诉|称|请求|主张|认为|提交|提供|未|已)/.test(value))) continue;
+      matches.push({ line: index, value, excerpt: line });
+    }
+    return matches.length ? {
+      value: matches.map(item => item.value).join("、"),
+      line: matches[0].line,
+      lines: matches.map(item => item.line),
+      excerpt: matches.map(item => item.excerpt).join("\n"),
+    } : {};
   }
   const caseNumber = first(/((?:\(|（)\s*(?:19|20)\d{2}\s*(?:\)|）)[\u3400-\u9fffa-zA-Z0-9\s-]{1,38}?号)/);
   if (caseNumber.value) caseNumber.value = caseNumber.value.replace(/\s/g, "");
   const court = first(/^(?:法院\s*[:：]\s*)?([^\n:：。；]{2,35}人民法院)$/);
   const type = first(/^(?:文书类型\s*[:：]\s*)?((?:民\s*事|刑\s*事|行\s*政|执\s*行|国\s*家\s*赔\s*偿)?\s*(?:判\s*决|裁\s*定|决\s*定|调\s*解)\s*书)$/);
   if (type.value) type.value = type.value.replace(/\s/g, "");
-  const plaintiff = first(/^(?:原告|再审申请人|申请执行人|申请人|上诉人|公诉机关)\s*(?:[（(][^）)]{1,16}[）)]\s*)?[：:]\s*([^，,。；;]{1,100})/);
-  const defendant = first(/^(?:被告人|被告|被申请人|被执行人|被上诉人|被申诉人)\s*(?:[（(][^）)]{1,16}[）)]\s*)?[：:]\s*([^，,。；;]{1,100})/);
+  const plaintiff = parties(/^(?:原告|再审申请人|申请执行人|申请人|上诉人|公诉机关)\s*(?:[（(][^）)]{1,16}[）)]\s*)?([：:]?)\s*([^，,。；;：:]{1,100})(?=$|[，,。；;])/);
+  const defendant = parties(/^(?:被告人|被告|被申请人|被执行人|被上诉人|被申诉人)\s*(?:[（(][^）)]{1,16}[）)]\s*)?([：:]?)\s*([^，,。；;：:]{1,100})(?=$|[，,。；;])/);
 
   const resultStart = [];
   const dateMatches = [];
   const matchResult = /^(?:判决|裁定|决定|裁判)如下\s*[:：]?\s*(.*)$/;
+  const signature = lines.findIndex((line, index) => index >= lines.length - 28 && /^(?:审\s*判\s*[长员]|人民陪审员)/.test(line));
   lines.forEach((line, index) => {
     const start = matchResult.exec(line);
     if (start) resultStart.push({ index, value: start[1] });
     const label = /^(?:裁判日期|判决日期|裁定日期|落款日期)\s*[:：]\s*(.+)$/.exec(line);
-    if (label || index >= lines.length - 24) {
+    if (label || (signature >= 0 && index > signature)) {
       const date = dateValue(label?.[1] || line);
       if (date) dateMatches.push({ value: date, line: index, excerpt: line, labeled: Boolean(label) });
     }
@@ -319,6 +337,7 @@ if (demo) {
   }
 
   function renderEntry(fields) {
+    const lineNumbers = field => (field.lines || [field.line]).map(index => index + 1).join("、");
     let recognized = 0;
     fields.forEach((field, index) => {
       const value = document.createElement("span");
@@ -326,7 +345,7 @@ if (demo) {
       value.textContent = field.value || "留空";
       if (field.value) {
         recognized++;
-        detail.textContent = "输入文本第 " + (field.line + 1) + " 行 · " + field.excerpt.slice(0, 180);
+        detail.textContent = "输入文本第 " + lineNumbers(field) + " 行 · " + field.excerpt.slice(0, 180);
       } else {
         detail.textContent = "待复核 · " + (field.note || "未在正文中确认");
         detail.className = "needs-review";
@@ -338,7 +357,7 @@ if (demo) {
       [
         ...fields.map(field => field.value || ""),
         fields.map((field, index) => field.value ? "" : entryLabels[index]).filter(Boolean).join("、"),
-        fields.map((field, index) => field.value ? entryLabels[index] + " 第 " + (field.line + 1) + " 行" : "").filter(Boolean).join("；"),
+        fields.map((field, index) => field.value ? entryLabels[index] + " 第 " + lineNumbers(field) + " 行" : "").filter(Boolean).join("；"),
       ],
     ];
     message("提取 " + recognized + "／" + entryLabels.length + " 项。请复核结果和留空字段。");
