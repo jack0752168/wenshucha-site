@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>裁判文书 MCP 接入指南_Claude/Cursor 配置与工具文档_免费试用 - 文书查</title>
-<meta name="description" content="文书查 MCP 服务完整接入文档:端点地址、公开试用 Key、Claude Desktop / Cursor / Claude Code 配置示例、curl 直调示例,以及四个工具(search_judgments、get_judgment、verify_case_number、verify_quote)的参数说明与数据口径。公开测试 Key 即刻可用(每个 IP 每天 20 次,不用申请),要独享额度加微信当场开通;粘一段配置即可开始。">
+<meta name="description" content="文书查 MCP 服务完整接入文档:端点地址、公开试用 Key、Claude Desktop / Cursor / Claude Code 配置示例、curl 直调示例,以及四个工具(search_judgments、get_judgment、verify_case_number、verify_quote)的参数说明与数据口径。公开测试 Key 即刻可用(每个 IP 每天 20 次,不用申请),可自助领取一个月的免费独立 Key;粘一段配置即可开始。">
 <meta name="keywords" content="MCP接入指南,裁判文书MCP配置,Claude MCP配置,Cursor MCP,法律数据API文档,判决书检索接口,mcp.json配置,案号核验API">
 <link rel="canonical" href="https://www.wenshucha.com/mcp/quickstart/">
 <meta name="robots" content="index,follow,max-snippet:-1">
@@ -90,7 +90,7 @@ footer a{color:#fff}
 </div>
 
 <div class="note">
-<p style="margin:0 0 6px"><b>关于这把公开 Key：</b>所有访客共用，<strong>每个 IP 每天合计 20 次工具调用，其中最多取 5 篇判决全文</strong>，全站每月 20,000 次（其中判决全文 1,000 篇）。检索、取正文和核验都计入调用次数；握手和工具列表不计次。不用注册、不用申请。</p><p style="margin:0 0 6px">要更多：<strong>加微信 131-6872-7779（备注「MCP」）当场开通</strong>——免费版独享 1,000 次/月不收费；开发者 Pro ¥99/月 5 万次 + 5,000 篇全文。<a href="https://www.wenshucha.com/pricing/">看完整定价 →</a></p><p style="margin:0"><b>机构接入：</b>律所、企业法务、法律科技厂商如需要团队 Key、SLA、数据授权或私有化，不要把公开 Key 用于生产；请<a href="https://www.wenshucha.com/pricing/#business-wechat">联系商务微信</a>，微信搜索手机号 131-6872-7779 添加 Jack，说明用途与预计用量。</p>
+<p style="margin:0 0 6px"><b>关于这把公开 Key：</b>所有访客共用，<strong>每个 IP 每天合计 20 次工具调用，其中最多取 5 篇判决全文</strong>，全站每月 20,000 次（其中判决全文 1,000 篇）。检索、取正文和核验都计入调用次数；握手和工具列表不计次。不用注册、不用申请。</p><p style="margin:0 0 6px">免费版<a href="/mcp/claim/">免费领取一个月</a>。填写资料并验证邮箱后，按提示添加 Jack 微信，回到网页领取专属 Key。开发者 Pro ¥99/月，含 5 万次调用与 5,000 篇全文。<a href="https://www.wenshucha.com/pricing/">看完整定价 →</a></p><p style="margin:0"><b>机构接入：</b>律所、企业法务、法律科技厂商如需要团队 Key、SLA、数据授权或私有化，不要把公开 Key 用于生产；请<a href="https://www.wenshucha.com/pricing/#business-wechat">联系商务微信</a>，微信搜索手机号 131-6872-7779 添加 Jack，说明用途与预计用量。</p>
 </div>
 
 <h3>先验证连通</h3>
@@ -266,7 +266,7 @@ footer a{color:#fff}
 <table>
 <tr><th>项</th><th>说明</th></tr>
 <tr><td>公开 Key <code>wsc_demo_public</code></td><td><strong>每个 IP 每天合计 20 次调用，其中最多 5 篇全文</strong>；全站共用每月 20,000 次、判决全文 1,000 篇；不用申请</td></tr>
-<tr><td>免费版（加微信开通，¥0）</td><td><strong>1,000 次 / 月</strong>独享，含 100 篇判决全文；每月 1 日自动重置</td></tr>
+<tr><td>免费版（<a href="/mcp/claim/">免费领取一个月</a>）</td><td><strong>1,000 次 / 月</strong>独享，含 100 篇判决全文；每月 1 日自动重置</td></tr>
 <tr><td>开发者 Pro（¥99/月 · ¥990/年）</td><td><strong>50,000 次 / 月</strong>，5,000 篇全文，10 次/秒</td></tr>
 <tr><td>团队版（¥4,800/年）</td><td><strong>300,000 次 / 月</strong>，50,000 篇全文，30 次/秒，最多 5 把 Key，可开发票</td></tr>
 <tr><td>可用工具</td><td>全部 4 个，不阉割功能</td></tr>
@@ -275,11 +275,12 @@ footer a{color:#fff}
 <tr><td>全文计量</td><td>只有 <code>get_judgment</code> 且真的返回正文才算 1 篇；检索与两个核验工具不占全文额度</td></tr>
 <tr><td>余额查询</td><td>每次调用的返回里都有 <code>_quota</code> 字段（调用次数、全文篇数、公开 Key 另有当日 IP 用量）</td></tr>
 </table>
-<p>额度用完会返回明确提示（含开通方式），不会静默失败。开通任何档位都是<strong>加微信 131-6872-7779（备注「MCP」）</strong>，当场发 Key、不用重启。完整价目见 <a href="https://www.wenshucha.com/pricing/">定价页</a>。</p>
+<p>额度用完会返回明确提示（含开通方式），不会静默失败。免费版<a href="/mcp/claim/">免费领取一个月</a>。填写资料并验证邮箱后，按提示添加 Jack 微信，回到网页领取专属 Key。Pro 与团队版请添加商务微信 <b>131-6872-7779</b>，备注所需档位。完整价目见 <a href="https://www.wenshucha.com/pricing/">定价页</a>。</p>
 
 <div class="cta">
   <div style="font-family:'Songti SC',serif;font-size:21px;margin-bottom:8px">测完想要更多额度？</div>
-  <p style="color:#cfd8e6;font-size:15px;margin:0 auto 14px;max-width:50ch">加微信 131-6872-7779，备注「MCP」和你要的档位，当场开通。免费版不收费，Pro ¥99/月。</p>
+  <p style="color:#cfd8e6;font-size:15px;margin:0 auto 14px;max-width:50ch">免费版可自助领取一个月，Pro ¥99/月。</p>
+  <a href="/mcp/claim/">免费领取一个月</a>
   <a href="https://www.wenshucha.com/pricing/">看定价与额度</a>
   <a href="https://www.wenshucha.com/pricing/#business-wechat">联系商务微信</a>
   <a class="ghost" href="tel:13168727779">微信同号 131-6872-7779</a>
