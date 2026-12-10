@@ -60,9 +60,9 @@ https://www.wenshucha.com/blog/court-ai-procurement-checklist.html
 https://www.wenshucha.com/blog/court-ai-trial-assistance-sentencing-document.html
 智能审判辅助不是替法官判案,而是把'类案找得到、量刑有参照、文书少返工'做进办案系统。本文讲清法院 AI 智能审判辅助的三大能力(类案推送/量刑参考/文书辅助生成)、量刑参考系统的数据与算法要点、文书生成如何防错防幻觉、为什么必须本地化部署与可解释留痕,以及法院技术处可直接照问供应商的采购清单。
 
-### 法院电子卷宗项目｜裁判文书字段提取与批量试导入
+### 裁判文书字段提取服务｜法院电子卷宗项目 CSV 试导入
 https://www.wenshucha.com/blog/court-dossier-judgment-field-extraction.html
-面向法院信息化、电子卷宗与档案数字化项目总包商。把已有文字层的判决书或裁定书按现有表头提取字段，交付可试导入的 CSV、原文位置和待复核清单。
+文书查面向法院电子卷宗总包商，按项目把已有文字层的判决书或裁定书按 Excel 表头提取案号、法院、日期。公开试跑可核对原文位置、待复核清单和 CSV 试导入样品。
 
 ### 法院类案推送系统怎么建:从数据底座到模型到法官界面(2026)
 https://www.wenshucha.com/blog/court-similar-case-recommendation-system.html
