@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>法院电子卷宗项目｜裁判文书字段提取与批量试导入 · 文书查</title>
+  <meta name="description" content="面向法院信息化、电子卷宗与档案数字化项目总包商。把已有文字层的判决书或裁定书按现有表头提取字段，交付可试导入的 CSV、原文位置和待复核清单。">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://www.wenshucha.com/blog/court-dossier-judgment-field-extraction.html">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="法院电子卷宗项目｜裁判文书字段提取与批量试导入">
+  <meta property="og:description" content="给法院电子卷宗项目总包商的字段提取样品、原文核对和 CSV 试导入清单。">
+  <meta property="og:url" content="https://www.wenshucha.com/blog/court-dossier-judgment-field-extraction.html">
+  <meta property="og:image" content="https://www.wenshucha.com/og-image.svg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "法院电子卷宗项目｜裁判文书字段提取与批量试导入",
+    "description": "法院电子卷宗总包商采购裁判文书字段提取时，如何按模板核对原文、处理缺项及验收 CSV 试导入。",
+    "inLanguage": "zh-CN",
+    "datePublished": "2026-12-10",
+    "mainEntityOfPage": "https://www.wenshucha.com/blog/court-dossier-judgment-field-extraction.html",
+    "author": {"@type": "Organization", "name": "文书查 · 深圳星谱网络科技有限公司"},
+    "publisher": {"@type": "Organization", "name": "文书查"}
+  }
+  </script>
+  <style>
+    :root{color:#1f2937;background:#f7f8fb;font:16px/1.8 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0}
+    .wrap{width:min(100% - 2rem, 48rem);margin-inline:auto}
+    header{background:#0e1b2e;color:white;padding:1rem 0}
+    header .wrap{display:flex;gap:1.5rem;align-items:center}
+    header a{color:inherit;text-decoration:none}
+    main{margin-block:2.5rem 4rem}
+    h1,h2{color:#0e1b2e;line-height:1.35}
+    h1{font-size:clamp(1.85rem,5.5vw,2.7rem);margin-block:.5rem 1rem}
+    h2{font-size:1.35rem;margin-block:2.25rem .75rem}
+    p,li{overflow-wrap:anywhere}
+    a{color:#07548b;text-underline-offset:.15em}
+    a:focus-visible{outline:2px solid #07548b;outline-offset:4px}
+    .date{color:#566377}
+    .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-block:1.25rem}
+    .actions a{display:inline-flex;min-height:2.75rem;align-items:center;padding:.4rem .9rem;border:1px solid #0e1b2e;border-radius:.45rem}
+    .actions a:first-child{background:#0e1b2e;color:white}
+    .example{background:white;border-left:3px solid #a27532;padding:.75rem 1rem}
+    footer{border-top:1px solid #dce2ec;color:#566377;padding:1.25rem 0}
+  </style>
+  <script defer src="/assets/funnel-v1.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a href="/">文书查</a>
+      <a href="/blog/">洞察</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <article>
+      <p class="date"><time datetime="2026-12-10">2026 年 12 月 10 日</time></p>
+      <h1>法院电子卷宗项目｜裁判文书字段提取与批量试导入</h1>
+      <p>如果您负责法院信息化、电子卷宗或档案数字化项目，手上已有可复制文字的判决书或裁定书，文书查可以按贵方表头提取案号、审理法院、裁判日期等字段，交付可用 Excel 打开的 CSV 台账样品、原文位置与待复核清单。先用脱敏样品在目标台账里做一次试导入，再按文书数量与验收要求询价。</p>
+      <div class="actions">
+        <a href="/solutions/judgment-data-entry/#demo">试做裁判文书台账</a>
+        <a href="/solutions/judgment-data-entry/#inquiry">咨询项目样品与报价</a>
+      </div>
+
+      <h2>招采范围里，哪些内容可以单独验收？</h2>
+      <p>公开招采里的电子卷宗数据加工常覆盖材料收转、扫描、编目、校验和归档。江苏法院的公开资料也记录了扫描与集中校对分工。向技术供应商询价时，可单列“已有电子版裁判文书的结构化交付”，约定输入来源、字段、原文定位、复核与导入验收。参考<a href="https://ggzyfw.beijing.gov.cn/jyxxcggg/20261204/5812209.html">北京市公共资源交易服务平台的公开采购说明</a>和<a href="https://www.jsfy.gov.cn/article/93441.html">江苏智慧法院建设白皮书</a>。</p>
+
+      <h2>拿什么样品来，交付结果怎么验？</h2>
+      <ol>
+        <li><strong>确认来源和表头。</strong> 选少量已获授权并脱敏的文字版 PDF 或 TXT。提供现有台账的列名、必填字段和日期格式，从案号、法院、裁判日期开始。</li>
+        <li><strong>把异常放进待复核清单。</strong> 每批保留原文位置，遇到日期缺失、同案多份裁定或识别不明确时标注原因。去重规则由项目双方和实际表头一起核对。</li>
+        <li><strong>抽查原文后做试导入。</strong> 用测试台账打开 CSV 检查列序、案号括号、日期和空值，再导入贵方测试环境，保存未通过的行和原因。约定谁复核、按什么标准通过，再确定正式批量交付与报价。</li>
+      </ol>
+      <p class="example">验收示例（虚构）。一批两份文书使用同一套表头。一份能找到裁判日期，填入台账并保留原文位置。另一份未写裁判日期，日期栏留空，在待复核清单备注缺项。用这两行同时测试必填规则与人工补录流程。</p>
+
+      <h2 id="faq-sample">总包商能否先做一批裁判文书字段提取和 CSV 试导入？</h2>
+      <p>可以。公开试用自定义表头，最多选 5 份可复制文字的 PDF 或 TXT，或先用内置虚构文书。导出的台账 CSV 可用 Excel 打开，同时查看字段原文位置与待复核记录。正式项目先用已获授权、完成脱敏的样品，与贵方一起核对字段和试导入结果。只有扫描图像的材料，按授权脱敏样品及清晰度评估处理范围。<a href="/solutions/judgment-data-entry/#demo">打开批量试导入示例</a>。</p>
+
+      <h2 id="faq-procurement">我还需要采购公开判决书数据或接 API，找哪个入口？</h2>
+      <p>已有内部文书，想把其中的字段导入现有台账，可从裁判文书自动录入项目开始。需要采购公开裁判文书数据、批量供数或 API 接入时，请在企业法律数据接入项目中说明数据范围、交付方式、更新要求和授权用途。<a href="/solutions/legal-data-integration/">查看企业法律数据接入</a>。</p>
+    </article>
+  </main>
+  <footer>
+    <div class="wrap">文书查 · 深圳星谱网络科技有限公司 · <a href="https://beian.miit.gov.cn/">粤ICP备2025437990号-2</a></div>
+  </footer>
+</body>
+</html>
