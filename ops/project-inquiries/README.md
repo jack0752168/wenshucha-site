@@ -12,6 +12,7 @@
 
 ```bash
 python3 /opt/wsc-project-inquiries/server.py summary
+python3 /opt/wsc-project-inquiries/server.py summary --date YYYY-MM-DD
 python3 /opt/wsc-project-inquiries/server.py list
 python3 /opt/wsc-project-inquiries/server.py stage WSC-ID quoted
 python3 /opt/wsc-project-inquiries/server.py stage WSC-ID contracted --contract CONTRACT-ID
@@ -19,7 +20,8 @@ python3 /opt/wsc-project-inquiries/server.py payment WSC-ID --reference SETTLEME
 python3 /opt/wsc-project-inquiries/server.py receipts WSC-ID
 ```
 
-- `summary` 按项目、来源和活动汇总询价、报价或签约、累计已收金额和扣除退款后净额。金额单位为人民币分。只将已取得银行或支付渠道已入账凭证的款项登记为回款，报价、签约、开票均不自动增加回款。
+- `summary` 按项目、来源和活动汇总询价、报价或签约、累计已收金额和扣除退款后净额。`--date` 只统计新加坡时区当天新建的询价，付款列是这些询价的累计回款。金额单位为人民币分。只将已取得银行或支付渠道已入账凭证的款项登记为回款，报价、签约、开票均不自动增加回款。
+- 以独立项目 ID `legal-data-integrators`、`legal-data-integration` 和 `judgment-data-entry` 区分本地部署、法律数据接入和裁判文书录入。微信、电话及邮箱直达咨询应以独立的可核回执对账。
 - `payment` 保存凭证、校验值和唯一的入账流水号，重复登记相同流水不叠加。退款用不同的退款流水号和负金额。此流程由业务人员核实银行、微信或其他渠道后操作，没有自动查账或收款。
 - 营销链接指向具体落地页，可加 `utm_source` 和 `utm_campaign`，来源仅按可取得的链接标签、引荐和会话来源归因。
 - 验收使用 `wsc_qa=1`，再在 CLI 命令中加 `--qa`。QA 对账使用虚构凭证，业务报表默认排除 QA。汇总可以交接给 SEO 对话，联系方式和回单不随汇总发布。

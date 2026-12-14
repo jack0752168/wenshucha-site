@@ -15,6 +15,7 @@ from pathlib import Path
 
 BUSINESS_MAIL = "chenjiaxin@wenshucha.com"
 SUBJECTS = {
+    "legal-data-integrators": "裁判資料本地部署",
     "legal-data-integration": "企業法律資料接入",
     "judgment-data-entry": "裁判文書自動錄入",
 }

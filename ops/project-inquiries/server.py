@@ -15,7 +15,7 @@ from time import monotonic
 
 import mail_queue
 
-PROJECTS = {"legal-data-integration", "judgment-data-entry"}
+PROJECTS = {"legal-data-integrators", "legal-data-integration", "judgment-data-entry"}
 BUDGETS = {"pending", "under-10k", "10k-50k", "50k-plus"}
 STAGES = ("new", "qualified", "quoted", "contracted", "delivered", "closed")
 SOURCES = set("direct internal unknown referral wechat baidu bing google zhihu baijiahao deepseek kimi doubao yuanbao qwen chatgpt workbuddy so sogou 360 quark xiaohongshu".split())
@@ -231,6 +231,7 @@ def result(db, args):
         mail_queue.queue_qa(db, args.id)
         return {"queued": True}
     if args.command == "summary":
+        created_day = args.date.isoformat() if args.date else None
         rows = db.execute(
             """SELECT i.project,i.source,i.campaign,COUNT(*) AS inquiries,
                       SUM(i.contract!='' OR EXISTS (
@@ -244,7 +245,9 @@ def result(db, args):
                    SELECT inquiry_id,SUM(CASE WHEN fen>0 THEN fen ELSE 0 END) AS receipts_fen,
                           SUM(fen) AS net_fen FROM payments GROUP BY inquiry_id
                ) p ON i.id=p.inquiry_id WHERE i.qa=?
-               GROUP BY i.project,i.source,i.campaign ORDER BY i.project,i.source,i.campaign""", (args.qa,)
+                 AND (? IS NULL OR date(i.created_at,'+8 hours')=?)
+               GROUP BY i.project,i.source,i.campaign ORDER BY i.project,i.source,i.campaign""",
+            (args.qa, created_day, created_day),
         )
         return [dict(row) for row in rows]
     if args.command == "list":
@@ -289,6 +292,8 @@ def main():
     for command in ("summary", "list", "stage", "payment", "receipts"):
         sub = commands.add_parser(command)
         sub.add_argument("--qa", action="store_true")
+        if command == "summary":
+            sub.add_argument("--date", type=date.fromisoformat, help="Only inquiries created on this Singapore date")
         if command == "list":
             sub.add_argument("--limit", type=int, choices=range(1, 501), default=50, metavar="1..500")
         if command in {"stage", "payment", "receipts"}:
