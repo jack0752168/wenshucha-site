@@ -36,7 +36,8 @@
     th{background:#f0e9d6;color:var(--navy);font-weight:600}
     .callout{background:#f7f8fb;border:1px solid var(--line);border-left:4px solid var(--accent);
       border-radius:8px;padding:18px 22px;margin:24px 0}
-    .rfq-form{display:grid;gap:12px;padding:20px;border:1px solid var(--line);border-radius:8px}
+    .sample-link{display:block;width:fit-content;max-width:100%;padding:12px 0;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+    .rfq-form{scroll-margin-top:88px;display:grid;gap:12px;padding:20px;border:1px solid var(--line);border-radius:8px}
     .rfq-form .field{display:grid;gap:4px;font-weight:600}
     .rfq-form input:not([type=checkbox]),.rfq-form select,.rfq-form textarea{width:100%;min-width:0;padding:8px 10px;border:1px solid #98a4b3;border-radius:7px;color:var(--ink);background:#fff;font:inherit;font-weight:400}
     .rfq-form textarea{min-height:100px;resize:vertical}
@@ -57,17 +58,27 @@
     footer{text-align:center;padding:40px 24px;color:var(--muted);font-size:13px;line-height:2;margin-top:40px}
     @media(max-width:640px){article{padding:32px 22px;margin-top:-20px}.hero h1{font-size:26px}}
   </style><script src="/assets/funnel-v1.js" defer></script></head><body><header><div class="wrap"><a class="logo" href="/">文书查</a><nav><a href="/data/">裁判数据</a><a href="/mcp/">MCP</a><a href="/pricing/">定价</a></nav></div></header><section class="hero"><div class="wrap"><h1>AI集成商：裁判文书数据采购与本地交付</h1><p>存量 / 增量 / 检索接口 · 最终客户与授权范围 · 样本验收</p></div></section><div class="wrap"><article><p class="lead">你负责给最终客户交付法律知识库、RAG或法律AI应用，文书查可作为<strong>裁判文书数据供应的候选沟通方</strong>。先用样本确认数据适配，再约定授权与交付；数据供应、集成实施和模型应用分别列项。</p>
-<p>适用场景：AI系统集成商、项目公司为大型企业或律所建设内网法律知识库。运营主体：深圳星谱网络科技有限公司。口径更新：2026-11-25。</p>
+<p>适用场景：AI系统集成商、项目公司为大型企业或律所建设内网法律知识库。运营主体：深圳星谱网络科技有限公司。验收示例更新于 2026 年 12 月 23 日。</p>
 <h2>能沟通哪些数据与交付方式</h2><table><tr><th>采购项</th><th>需要确认的交付边界</th></tr><tr><td>裁判文书存量</td><td>约1.6亿条记录为库内规模；按实际批次、年份、地域、案由和字段确认，不等于全国全收录或1.6亿独立案件</td></tr><tr><td>范围切片/增量</td><td>先核现有范围、截止时点、可供新增及更正/撤回处理；频率、费用、接收和重放方式书面约定</td></tr><tr><td>本地数据包</td><td>文件格式、编码、字段字典、批次清单、校验值、去重口径和导入责任按项目确认</td></tr><tr><td>检索接口</td><td>线上MCP/API用于调用验证；本地接口、容量和实施是否包含需另行确定，不把远程MCP当离线部署</td></tr></table>
 <p>数据源于人民法院公开裁判文书，经整理用于检索。字段与正文覆盖存在局限；历史抽样不是本项目保证。不能以“公开可查”替代对具体用途、个人信息处理和第三方限制的审查，也不自称法院官方授权。</p>
 <h2>最终客户使用、内嵌产品、再分发分别约定</h2><table><tr><th>用途</th><th>询价时必须写清</th></tr><tr><td>最终客户内部使用</td><td>客户主体、部署实例/环境、可访问人员、期限、备份与退出；确认集成商代收、导入和维护所需权限</td></tr><tr><td>内嵌产品或系统</td><td>谁可查询/展示正文、覆盖哪些客户、是否能复制导出、实例数与用途；不能从内部使用许可自行推导</td></tr><tr><td>再分发/交付给第三方</td><td>接收主体、原始数据/向量/摘要等对象、复制范围、期限与删除责任；仅按双方另行书面约定的范围执行</td></tr><tr><td>训练或微调</td><td>与RAG检索分开说明数据、模型成果、使用主体和对外交付范围，是否获准以协议为准</td></tr></table>
 <p>上表是项目确认清单，不是授权授予或法律意见。MCP套餐不是本地数据许可，数据许可也不自动包含客户转授权。</p>
 <h2>把样本验收放在报价和导入之前</h2><ol><li>先给出目标年份、地域、案由、字段、部署位置及用途，双方确定可供样本范围。</li><li>固定样本批次与选择方法，分别统计记录数、相异案号、元数据完整性、有效正文、重复与不可解析情况，不能只看“正文非空”。</li><li>抽查案号、法院、裁判日期与正文的对应关系；本库不提供法院直链，关键文书需到官方渠道人工回查，查不到不直接推定虚假。</li><li>用集成商自己的测试集验导入、过滤、检索和引用定位。数据验收与模型回答质量分开，不用演示截图替代验收记录。</li><li>书面确认容差、缺陷处理、增量/更正、重放回滚、交付后维护责任，再决定试点与正式项目。</li></ol>
+<h2 id="sample-check">文书查的内网交付样本怎么验收？</h2>
+<p>律所自建类案库，或集成商为企业交付法律知识库时，可以先向文书查说明最终使用单位、数据范围和内网环境，再用一批样本验证检索与更新。客户内部检索、嵌入对外产品和再分发需要分别确认授权。样本试跑不代表已获得整库使用权。</p>
+<p><strong>合成示例：同一案号，收到三份文件，应该入库几份？</strong> 假设首批有一份判决书 A、一份裁定书 B 和判决书 A 的重复副本。复核来源和正文后，保留两份不同文书，另记一条重复记录。只按案号去重，会把裁定书也删掉。</p>
+<ol>
+<li><strong>首批导入。</strong> 记录来源批次和文书标识。抽查案号、法院、日期及原文位置。正文缺失的条目标明原因，分开统计可检索条数与可读全文数。</li>
+<li><strong>增量回放。</strong> 把同一批文件再导入一次。示例中仍应保留两份文书。若 A 的正文后来有更正，应记录版本差异，保留复核依据。</li>
+<li><strong>断档补齐。</strong> 模拟漏收一个批次，检查能否列出缺口、补入缺失文件并重新对账。更新频率、补齐方式和交付日期由双方在项目方案中确认。</li>
+</ol>
+<p>这是验收方法示例，未使用客户案卷。</p>
+<a class="sample-link" href="#sample-inquiry">按项目范围询问样本与报价</a>
 <h2>项目角色与责任清单</h2><table><tr><th>角色</th><th>需在方案里确认的事项</th></tr><tr><td>数据方</td><td>供给范围、字段与局限、授权条件、数据包和更新约定</td></tr><tr><td>集成商</td><td>最终客户用途传递、导入与检索实现、模型/应用、安全边界和项目验收组织；具体分工可协商</td></tr><tr><td>最终客户</td><td>环境/权限、内部使用范围、业务测试集与验收人；等保和信创要求按项目提供核验依据</td></tr></table>
 <p>不默认包含预置法律大模型、模型升级、硬件、三年运维或安全认证。部署位置不等于认证通过。不要在首次咨询中发送在办卷宗、客户机密或当事人隐私。</p>
 <h2 id="rfq">项目询价：提供六项信息</h2><ol><li>你方角色：集成商/项目公司或最终客户，以及企业行业。</li><li>最终使用主体和部署环境：内网/离线/托管，实例数量。</li><li>数据范围：年份、地域、案由、字段及目标规模。</li><li>使用方式：RAG检索、内部研究、训练、内嵌或第三方交付。</li><li>样本与验收：已有测试集、导入格式、正文质量和引用核对要求。</li><li>项目阶段与时间：立项/选型/POC/交付，是否需要持续更新。</li></ol>
 <p><strong>离线更新及交付日期按项目约定。</strong>先确认内网环境、导入样本与验收清单，再在书面方案中确定首次交付日期、增量包频率、断档补齐和重放规则。数据授权、导入或检索实施、模型应用和维护分别报价。</p>
-<form class="rfq-form" data-project-inquiry="legal-data-integrators" method="post" action="/api/project-inquiry" aria-labelledby="rfq">
+<form id="sample-inquiry" class="rfq-form" data-project-inquiry="legal-data-integrators" method="post" action="/api/project-inquiry" aria-labelledby="rfq">
   <label class="field">单位或律所名称<input name="company" autocomplete="organization" minlength="2" maxlength="100" required></label>
   <label class="field">联系邮箱<input type="email" name="email" autocomplete="email" maxlength="160" required></label>
   <label class="field">部署与样本需求<textarea name="need" minlength="10" maxlength="800" placeholder="例如：为律所建设隔离内网知识库，需要近五年民商事文书样本、离线更新与导入验收。" required></textarea></label>

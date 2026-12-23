@@ -10,7 +10,7 @@
 - https://www.wenshucha.com/legal-ai/ — AI 法律助手介绍(四模组)
 - https://www.wenshucha.com/pricing/ — 全线产品定价:MCP、检索系统与 AI 助手、数据授权
 - https://www.wenshucha.com/#onpremise — 裁判文书数据本地部署：律所内网自用、AI集成商与企业项目；先核样本、范围、授权与环境，按书面清单确认交付。
-- https://www.wenshucha.com/solutions/legal-data-integrators/ — AI集成商给最终企业或律所本地交付法律知识库：存量/增量、最终客户授权、内嵌/再分发、样本验收、导入和分项报价清单。
+- https://www.wenshucha.com/solutions/legal-data-integrators/ — 文书查面向国内AI集成商、企业和律所的裁判文书内网交付指南，含同案多文书与增量回放验收示例。存量/增量、最终客户授权、内嵌/再分发、样本验收、导入和分项报价清单。
 - https://www.wenshucha.com/solutions/legal-data-integration/ — 企业法律数据接入支持在内部系统查相似判决、让内部 AI 助手查案例和批量导入历史文书。
 - https://www.wenshucha.com/solutions/judgment-data-entry/ — 裁判文书自动录入支持按现有模板补录历史台账、汇总分公司文书和准备系统迁移导入表。
 - https://www.wenshucha.com/mcp/ — 裁判文书 MCP 服务:四个工具、定价与数据口径
