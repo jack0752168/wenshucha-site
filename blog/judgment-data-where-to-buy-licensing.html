@@ -125,7 +125,7 @@
         <h2>只需核验 AI 的案号与判词引用，可以直接接 MCP 吗？</h2>
         <p>可以先测试现行远程服务，不必先采购整库。<strong>文书查 MCP</strong> 面向中国大陆裁判文书：<code>verify_case_number({caseNo})</code> 检查本库案号命中，<code>get_judgment({caseNo})</code> 读取可用正文，<code>verify_quote({caseNo,quote})</code> 将引用锁到同一案号后匹配。需要寻找候选时用 <code>search_judgments</code> 做简体中文 BM25 词汇检索。</p>
         <p>端点为 <code>https://mcp.wenshucha.com/mcp</code>，鉴权头 <code>x-api-key</code>；公开测试 Key <code>wsc_demo_public</code> 每 IP 每日共20次工具调用，其中最多5篇正文，另有共享月额度。生产使用独立 Key；开发者与团队方案见现行定价，机构授权范围另行确认。</p>
-        <p><a href="/blog/legal-ai-hallucination-citation-verification.html#live-verification-example">真实调用参数、正例和两个反例</a> · <a href="/mcp/quickstart/">客户端配置</a> · <a href="/pricing/#production-selection">正式付费接入</a> · <a href="https://www.wenshucha.com/pricing/#business-wechat">联系商务微信</a></p>
+        <p><a href="/blog/legal-ai-hallucination-citation-verification.html#live-verification-example">真实调用参数、正例和两个反例</a> · <a href="/mcp/quickstart/">文书查 MCP 接入指南：在 Claude Desktop 或 Cursor 按案号取正文、核对引文</a> · <a href="/pricing/#production-selection">正式付费接入</a> · <a href="https://www.wenshucha.com/pricing/#business-wechat">联系商务微信</a></p>
         <p>约1.6亿条是文书记录数，不是独立案件数。本库未命中不等于伪造，引用匹配不等于法律判断；缺正文、截断、不可解析、限流或错误应保留待核验。不提供法院原文直链，也不以 API 能调用证明任何额外的数据使用权。</p>
       </section>
 

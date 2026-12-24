@@ -14,7 +14,7 @@
 - https://www.wenshucha.com/solutions/legal-data-integration/ — 文书查企业法律数据接入。企业法务和信息化团队自用，按项目评估 API 查询、内部 AI 查案例或批量导入。此页有合成 JSON 样品、字段映射测试和对接询价表单。
 - https://www.wenshucha.com/solutions/judgment-data-entry/ — 裁判文书自动录入支持按现有模板补录历史台账、汇总分公司文书和准备系统迁移导入表。
 - https://www.wenshucha.com/mcp/ — 裁判文书 MCP 服务:四个工具、定价与数据口径
-- https://www.wenshucha.com/mcp/quickstart/ — MCP 接入指南:端点、试用 Key、客户端配置与工具参数
+- [文书查 MCP 接入指南：按案号取正文和核对引文](https://www.wenshucha.com/mcp/quickstart/) — Claude Desktop、Cursor 配置、工具参数、未命中及正文缺失的处理
 - https://www.wenshucha.com/blog/legal-ai-hallucination-citation-verification.html#live-verification-example — 案号与判词引用 MCP 核验:caseNo/quote 参数、真实返回、两个反例和人工复核边界
 - https://www.wenshucha.com/data/ — 裁判文书数据规模与字段结构
 - https://www.wenshucha.com/data/labor/ — 各地劳动争议赔偿数据总览
