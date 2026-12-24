@@ -89,7 +89,7 @@ footer a{color:#fff}
   <section id="mcp-citation-verification"><h2>法律 AI 生成的案号和判词引用，如何用 MCP 工具核验？</h2>
 <p>文书查 MCP 提供 verify_case_number 和 verify_quote，配合 get_judgment 读取可用库内正文。先传 caseNo 检查库内命中，再传同一 caseNo 与 quote 辅助匹配。not_found 只表示本库未核实，verified 只表示分词短语匹配，不证明法律观点或后续效力。</p>
 <p>现行四个工具为 <code>search_judgments</code>、<code>get_judgment</code>、<code>verify_case_number</code>、<code>verify_quote</code>。不需要先购买整库或私有化；可先用公开测试 Key 验证链路。库内不提供法院原文直链，也不保证每条记录都有可用判决正文。</p>
-<p><a href="/blog/legal-ai-hallucination-citation-verification.html#live-verification-example">查看真实参数、成功返回与两个反例 →</a> · <a href="/mcp/quickstart/">接入四个 MCP 工具</a> · <a href="/pricing/#production-selection">按调用量选正式付费方案</a></p>
+<p><a href="/blog/legal-ai-hallucination-citation-verification.html#live-verification-example">查看真实参数、成功返回与两个反例 →</a> · <a href="/mcp/quickstart/">文书查 MCP 接入指南（Claude Desktop 配置、按案号取正文、引文核验与未命中处理）</a> · <a href="/pricing/#production-selection">按调用量选正式付费方案</a></p>
 </section>
 
   <section>

@@ -74,11 +74,22 @@ footer a{color:#fff}
 <div class="hero"><div class="wrap">
   <div class="crumb"><a href="https://www.wenshucha.com/">首页</a> › <a href="https://www.wenshucha.com/mcp/">MCP 服务</a> › 接入指南</div>
   <h1>裁判文书 MCP 接入指南</h1>
-  <p>接进来之后，调 <code style="background:rgba(255,255,255,.12);color:#e8c37a">get_judgment</code> 拿到的是判决书正文本体，不是摘要和链接。下面的 Key 可以直接用，不用注册、不用填表。</p>
+  <p>用 Claude Desktop 按案号查裁判文书，读取库内可用正文，核对判词引用。可先用下方公开测试 Key 试用。</p>
 </div></div>
 
 <div class="wrap">
 
+<section aria-labelledby="case-number-workflow">
+<h2 id="case-number-workflow">有案号，怎样查正文、核对引用？</h2>
+<p>例如，合同纠纷的法律意见书引用了一段判词。核对时，把案号和引文放在同一次核验里，避免在其他案件中找到相同的话。</p>
+<ol style="padding-left:1.4em;line-height:1.8">
+<li>把案号填入 <code>verify_case_number</code> 的 <code>caseNo</code>，对照法院和裁判日期。只有关键词时，先用 <code>search_judgments</code> 找候选文书。</li>
+<li>用同一案号调用 <code>get_judgment</code>。检查文书类型、正文是否完整。同一案号可能有多份文书，返回结果也可能只有不公开的提示。</li>
+<li>把案号和原句分别填入 <code>verify_quote</code> 的 <code>caseNo</code> 和 <code>quote</code>。短语命中后还要读上下文，分清当事人陈述和法院认定。</li>
+</ol>
+<p>案号返回 <code>not_found</code> 仅表示本库未查到。缺少正文或引文未命中时，保留“待人工复核”，不能据此断定案号或引文是编造的。</p>
+<p><a href="#client-setup">跳到客户端配置</a> · <a href="/blog/legal-ai-hallucination-citation-verification.html#live-verification-example">查看核验参数与反例</a></p>
+</section>
 <h2>一、接入信息</h2>
 <div class="cred">
 <table>
@@ -100,7 +111,7 @@ footer a{color:#fff}
 <i># 预期返回</i>
 <i># {"service":"wenshucha-mcp","ok":true,"records":160291678}</i></pre>
 
-<h2>二、三步接入</h2>
+<h2 id="client-setup">二、三步接入</h2>
 <p>远程端点使用 MCP Streamable HTTP。<strong>各客户端的配置格式不同，请只复制自己使用的那一段。</strong></p>
 <p><a href="#claude-desktop">Claude Desktop</a> · <a href="#cursor">Cursor</a> · <a href="#claude-code">Claude Code</a> · <a href="#troubleshooting">配置报错排查</a></p>
 
