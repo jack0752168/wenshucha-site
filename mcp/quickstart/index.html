@@ -12,7 +12,7 @@
 <meta property="og:description" content="端点、试用 Key、四个客户端的配置示例、curl 直调、四个工具参数说明与数据口径,一页写完。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://www.wenshucha.com/mcp/quickstart/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"裁判文书 MCP 接入指南","description":"文书查 MCP 服务的完整接入文档:端点、鉴权、客户端配置示例、四个工具的参数说明与数据口径。","author":{"@type":"Organization","name":"文书查 SinoVerdict"},"publisher":{"@type":"Organization","name":"深圳星谱网络科技有限公司"},"url":"https://www.wenshucha.com/mcp/quickstart/","proficiencyLevel":"Beginner","dependencies":"任意支持 Model Context Protocol 的客户端"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","dateModified":"2026-12-24","headline":"裁判文书 MCP 接入指南","description":"文书查 MCP 服务的完整接入文档:端点、鉴权、客户端配置示例、四个工具的参数说明与数据口径。","author":{"@type":"Organization","name":"文书查 SinoVerdict"},"publisher":{"@type":"Organization","name":"深圳星谱网络科技有限公司"},"url":"https://www.wenshucha.com/mcp/quickstart/","proficiencyLevel":"Beginner","dependencies":"任意支持 Model Context Protocol 的客户端"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"把裁判文书 MCP 接入 AI 客户端","totalTime":"PT3M","step":[{"@type":"HowToStep","position":1,"name":"选择客户端对应的配置","text":"Claude Desktop 的本机配置使用 command/args 和 mcp-remote 转接；Cursor 使用 url/headers；Claude Code 使用 type:http 和 url/headers。"},{"@type":"HowToStep","position":2,"name":"保存配置并带上公开 Key","text":"远程端点 https://mcp.wenshucha.com/mcp，鉴权头 x-api-key:wsc_demo_public。按客户端对应的示例保存，不要混用配置格式。"},{"@type":"HowToStep","position":3,"name":"重新加载客户端并提问","text":"先检索案例，再调用 get_judgment 读取裁判文书正文。"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"文书查","item":"https://www.wenshucha.com/"},{"@type":"ListItem","position":2,"name":"MCP 服务","item":"https://www.wenshucha.com/mcp/"},{"@type":"ListItem","position":3,"name":"接入指南","item":"https://www.wenshucha.com/mcp/quickstart/"}]}</script>
 <style>
@@ -62,6 +62,19 @@ code{overflow-wrap:anywhere;background:#eef1f6;padding:1px 5px;border-radius:3px
 .dis{color:var(--mut);font-size:13px;margin:30px 0;padding-top:16px;border-top:1px solid #e0e5ec}
 footer{background:var(--navy);color:#aab4c2;padding:26px 0;font-size:13px;margin-top:44px}
 footer a{color:#fff}
+.guide-paths{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.guide-paths a{font-size:14px;font-weight:600;color:#f6f8fb;border:1px solid #7790ac;padding:9px 14px;border-radius:7px;text-decoration:none}
+.guide-paths a:hover,.guide-paths a:focus-visible{color:#142539;background:#fff}
+.guide-paths a:first-child{background:#e6c381;color:#12243b;border-color:#e6c381}
+h2[id],h3[id],section[id],#mcp-error-handling{scroll-margin-top:128px}
+.trial-check{background:white;border:1px solid #d9e2ef;margin-top:26px;border-radius:12px;padding:clamp(15px,3vw,25px);overflow-wrap:anywhere}
+.trial-check h2{border:0;padding:0;margin:0 0 10px}
+.trial-check .stamp{font-size:13px;color:#47617d;margin:0 0 6px}
+.trial-check ol{padding-left:1.4em;margin:14px 0}
+.trial-check li{margin:10px 0;line-height:1.7}
+.trial-check code{white-space:normal;overflow-wrap:anywhere}
+.trial-check .more{font-size:14px;margin-bottom:0}
+.trial-check a{color:#214f82;text-decoration:underline;text-underline-offset:3px}
 </style>
 <script src="/assets/funnel-v1.js" defer></script>
 </head>
@@ -74,7 +87,11 @@ footer a{color:#fff}
 <div class="hero"><div class="wrap">
   <div class="crumb"><a href="https://www.wenshucha.com/">首页</a> › <a href="https://www.wenshucha.com/mcp/">MCP 服务</a> › 接入指南</div>
   <h1>裁判文书 MCP 接入指南</h1>
-  <p>用 Claude Desktop 按案号查裁判文书，读取库内可用正文，核对判词引用。可先用下方公开测试 Key 试用。</p>
+  <p>文书查 MCP 支持在 Cursor 和 Claude Desktop 里检索中国裁判文书、按案号读取库内可用正文、核对判词引用。先用公开测试 Key 验收，再决定是否购买。</p>
+  <nav class="guide-paths" aria-label="接入与验收">
+    <a href="#cursor">Cursor 配置</a><a href="#claude-desktop">Claude Desktop 配置</a>
+    <a href="#trial-check">试跑与验收</a><a href="#quota">试用额度与购买</a>
+  </nav>
 </div></div>
 
 <div class="wrap">
@@ -181,6 +198,19 @@ footer a{color:#fff}
 工具列表应显示 <code>search_judgments</code>、<code>get_judgment</code>、<code>verify_case_number</code>、<code>verify_quote</code>。检索再取一篇正文合计消耗 2 次调用、1 篇全文。</div>
 </div>
 
+<section class="trial-check" id="trial-check" aria-labelledby="trial-heading">
+<p class="stamp">文书查 MCP · 接入验收</p>
+<h2 id="trial-heading">怎样判断 Cursor 或 Claude Desktop 已经能核对原文？</h2>
+<p>配置好客户端后，先试一份已知文书，再故意换错引文和案号。下面是 2026 年 11 月 5 日公开测试的响应摘录。样本是执行通知书，用来检验读取和匹配流程。</p>
+<ol>
+<li><strong>核对文书。</strong>把 <code>（2016）浙0204执3826号</code> 传给 <code>verify_case_number</code>。样本返回 <code>exists</code>。再用同一案号调用 <code>get_judgment</code>，当时取到了正文，<code>body_truncated=false</code>。用你关心的判决另测一次，检查文书类型、正文和截断标记。</li>
+<li><strong>换错引文。</strong>保留上面的案号，用 <code>verify_quote</code> 核对“本段为接口核验反例并非裁判文书原文”。样本返回 <code>not_in_this_case</code>，表示指定文书内没有匹配到这句话。</li>
+<li><strong>换错案号。</strong>用构造的 <code>（2099）不存在法院民初999999999号</code> 调用 <code>verify_case_number</code>，样本返回 <code>not_found</code>。真实案号出现相同结果，只能标为本库未查到。</li>
+</ol>
+<p>若 HTTP 返回 200 但 <code>result.isError=true</code>，应先排查工具调用错误。不要把它写成案号未命中。只有拿到对应文书的可用正文，才能继续核对上下文。</p>
+<p class="more"><a href="#mcp-error-handling">调用错误排查</a> · <a href="/blog/legal-ai-hallucination-citation-verification.html#live-verification-example">核对原始参数和返回示例</a> · <a href="#quota">查看试用额度与购买方式</a></p>
+</section>
+
 <h3 id="troubleshooting">配置报错怎么排查</h3>
 <table>
 <tr><th>提示 / 现象</th><th>处理方法</th></tr>
@@ -231,7 +261,7 @@ footer a{color:#fff}
 
 <div class="tool">
 <h3>verify_quote<span class="tag">反幻觉</span></h3>
-<p>核验一段判词能否以<strong>分词后的连续短语</strong>命中库内正文。匹配会忽略标点与空白，但受中文分词边界影响；完整句核验最稳定。可传 <code>caseNo</code> 把范围锁到某一份判决。</p>
+<p>核验一段判词能否以<strong>分词后的连续短语</strong>命中库内正文。匹配会忽略标点与空白，但受中文分词边界影响；完整句核验最稳定。可传 <code>caseNo</code> 限定案号范围。同一案号可能对应多份文书，请核对实际文书。</p>
 <p>典型用法：核对法律意见书、代理词中的引文是否命中库内正文。建议同时传入 <code>caseNo</code> 锁定案号；不传时的命中不能证明引文来自所称案件。<strong>未命中不等于杜撰</strong>，还需排查本库覆盖、正文完整度、转述及分词差异，并人工复核原文。</p>
 <p class="pm">参数：<b>quote</b> 待核验的判词，至少 6 个字（必填）· <b>caseNo</b> 可选，锁定范围</p>
 </div>
@@ -273,7 +303,7 @@ footer a{color:#fff}
 <p><strong>2. 记录数 ≠ 案件数。</strong>同一案件可能有多条记录，案号也存在缺失、脏值与未统一格式，因此不使用原始案号基数宣称案件总数。</p>
 <p><strong>3. 查不到 ≠ 不存在。</strong>本库不是中国全部裁判文书。<code>verify_case_number</code> 返回 not_found 只代表本库没有。</p>
 
-<h2>六、额度与档位</h2>
+<h2 id="quota">六、额度与档位</h2>
 <table>
 <tr><th>项</th><th>说明</th></tr>
 <tr><td>公开 Key <code>wsc_demo_public</code></td><td><strong>每个 IP 每天合计 20 次调用，其中最多 5 篇全文</strong>；全站共用每月 20,000 次、判决全文 1,000 篇；不用申请</td></tr>
@@ -297,7 +327,7 @@ footer a{color:#fff}
   <a class="ghost" href="tel:13168727779">微信同号 131-6872-7779</a>
 </div>
 
-<div class="dis">本页数据口径于 2026-08-24 实测取得。公开试用 Key 为共享额度（每 IP 每天 20 次），仅限评估使用；请勿用于生产环境或批量抓取。价格与额度如有调整提前 30 天公告，已开通账号保留原额度。</div>
+<div class="dis">接入指南更新于 2026-12-24。检索示例与覆盖抽样的统计日期分别见上文。公开试用 Key 为共享额度（每 IP 每天 20 次），仅限评估使用；请勿用于生产环境或批量抓取。价格与额度如有调整提前 30 天公告，已开通账号保留原额度。</div>
 
 </div>
 
