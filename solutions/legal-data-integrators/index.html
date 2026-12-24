@@ -36,6 +36,7 @@
     th{background:#f0e9d6;color:var(--navy);font-weight:600}
     .callout{background:#f7f8fb;border:1px solid var(--line);border-left:4px solid var(--accent);
       border-radius:8px;padding:18px 22px;margin:24px 0}
+    .callout .sample-link{color:var(--navy)}
     .sample-link{display:block;width:fit-content;max-width:100%;padding:12px 0;font-weight:600;text-decoration:underline;text-underline-offset:4px}
     .rfq-form{scroll-margin-top:88px;display:grid;gap:12px;padding:20px;border:1px solid var(--line);border-radius:8px}
     .rfq-form .field{display:grid;gap:4px;font-weight:600}
@@ -58,6 +59,12 @@
     footer{text-align:center;padding:40px 24px;color:var(--muted);font-size:13px;line-height:2;margin-top:40px}
     @media(max-width:640px){article{padding:32px 22px;margin-top:-20px}.hero h1{font-size:26px}}
   </style><script src="/assets/funnel-v1.js" defer></script></head><body><header><div class="wrap"><a class="logo" href="/">文书查</a><nav><a href="/data/">裁判数据</a><a href="/mcp/">MCP</a><a href="/pricing/">定价</a></nav></div></header><section class="hero"><div class="wrap"><h1>AI集成商：裁判文书数据采购与本地交付</h1><p>存量 / 增量 / 检索接口 · 最终客户与授权范围 · 样本验收</p></div></section><div class="wrap"><article><p class="lead">你负责给最终客户交付法律知识库、RAG或法律AI应用，文书查可作为<strong>裁判文书数据供应的候选沟通方</strong>。先用样本确认数据适配，再约定授权与交付；数据供应、集成实施和模型应用分别列项。</p>
+<div class="callout" aria-label="按项目角色选择询价入口">
+  <strong>给自己的法务系统接入裁判文书？</strong>
+  <p>企业法务和信息化团队可先用合成 JSON 样品测试裁判日期、案由和缺失字段的处理，再选 API 查询或批量导入。</p>
+  <a class="sample-link" data-project-link href="/solutions/legal-data-integration/">企业法律数据接入 · 看样品并提交对接需求 →</a>
+  <a class="sample-link" href="#sample-inquiry">为客户做内网部署 · 询问授权和报价 →</a>
+</div>
 <p>适用场景：AI系统集成商、项目公司为大型企业或律所建设内网法律知识库。运营主体：深圳星谱网络科技有限公司。验收示例更新于 2026 年 12 月 23 日。</p>
 <h2>能沟通哪些数据与交付方式</h2><table><tr><th>采购项</th><th>需要确认的交付边界</th></tr><tr><td>裁判文书存量</td><td>约1.6亿条记录为库内规模；按实际批次、年份、地域、案由和字段确认，不等于全国全收录或1.6亿独立案件</td></tr><tr><td>范围切片/增量</td><td>先核现有范围、截止时点、可供新增及更正/撤回处理；频率、费用、接收和重放方式书面约定</td></tr><tr><td>本地数据包</td><td>文件格式、编码、字段字典、批次清单、校验值、去重口径和导入责任按项目确认</td></tr><tr><td>检索接口</td><td>线上MCP/API用于调用验证；本地接口、容量和实施是否包含需另行确定，不把远程MCP当离线部署</td></tr></table>
 <p>数据源于人民法院公开裁判文书，经整理用于检索。字段与正文覆盖存在局限；历史抽样不是本项目保证。不能以“公开可查”替代对具体用途、个人信息处理和第三方限制的审查，也不自称法院官方授权。</p>
