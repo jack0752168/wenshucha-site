@@ -271,5 +271,17 @@
   </div>
 </main>
 <footer><div class="wrap"><nav aria-label="更多产品"><a href="/case-search/">经典检索</a><a href="/case-research/">AI 类案研究</a><a href="/mcp/">裁判文书 MCP</a></nav><p>文书查 · 深圳星谱网络科技有限公司 · <a href="https://beian.miit.gov.cn/">粤ICP备2025437990号-2</a></p></div></footer>
+<!--wsc-px-->
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  try {
+    if (new URLSearchParams(location.search).get('wsc_qa') === '1' || window.WSCFunnel?.context()?.qa) return;
+    var source = document.referrer ? new URL(document.referrer).origin : '';
+    var pixel = new Image(1,1);
+    pixel.referrerPolicy = 'no-referrer';
+    pixel.src = '/wsc.gif?p=' + encodeURIComponent(location.pathname) + '&r=' + encodeURIComponent(source) + '&w=' + screen.width + '&_=' + Date.now();
+  } catch (_) {}
+}, {once:true});
+</script>
 </body>
 </html>

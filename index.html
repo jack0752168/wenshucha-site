@@ -177,6 +177,11 @@
     .guides p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
     .guides ul, .directory ul { margin: 0; padding: 0; list-style: none; }
     .guides ul { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+    .guides .project-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 300px),1fr)); gap: 10px 16px; }
+    .project-options a { display: block; height: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 13px 16px; text-decoration: none; }
+    .project-options a:hover { border-color: var(--link); }
+    .project-options a:hover strong { text-decoration: underline; }
+    .project-options span { display: block; color: var(--muted); margin-top: 3px; font-size: 14px; }
     .guides a, .directory a { overflow-wrap: anywhere; }
     .directory { border-top: 1px solid var(--line); margin: 12px 0 16px; }
     .directory summary { width: fit-content; min-height: 44px; padding: 9px 0; cursor: pointer; font-weight: 600; }
@@ -238,8 +243,8 @@
           </a>
           <a class="product" id="onpremise" href="/solutions/legal-data-integrators/" aria-labelledby="deployment-action">
             <h2>裁判数据本地部署</h2>
-            <p>面向律所、企业和集成商的数据交付。</p>
-            <span class="product-action" id="deployment-action">查看本地部署方案 →</span>
+            <p>律所或企业内网建库，先核对授权范围、样本和离线更新方式。</p>
+            <span class="product-action" id="deployment-action">查看本地部署与验收清单 →</span>
           </a>
         </div>
       </div>
@@ -255,10 +260,9 @@
     <section class="guides" aria-labelledby="enterprise-projects">
       <div class="wrap">
         <h2 id="enterprise-projects">企业项目</h2>
-        <p>给企业法务、合规和数据团队做系统接入与批量录入。可先看交付样品，再按需求询价。</p>
-        <ul>
-          <li><a data-project-link href="/solutions/legal-data-integration/">企业法律数据接入</a></li>
-          <li><a data-project-link href="/solutions/judgment-data-entry/">裁判文书自动录入</a></li>
+        <ul class="project-options">
+          <li><a data-project-link href="/solutions/legal-data-integration/"><strong>企业法律数据接入 →</strong><span>给已有系统接入裁判数据，先下载 JSON 样品核对字段。</span></a></li>
+          <li><a data-project-link href="/solutions/judgment-data-entry/"><strong>裁判文书自动录入 →</strong><span>已有判决书文件，查看如何提取案号、法院和日期。</span></a></li>
         </ul>
       </div>
     </section>

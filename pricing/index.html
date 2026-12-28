@@ -24,7 +24,7 @@ a{color:var(--accent2)}
 header{background:var(--navy);color:#fff;padding:14px 0;position:sticky;top:0;z-index:9}
 header .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 header a{color:#fff;text-decoration:none;font-weight:600}
-header nav a{margin-left:16px;font-weight:400;font-size:14px;opacity:.85}
+header nav a{display:inline-block;white-space:nowrap;margin-left:16px;font-weight:400;font-size:14px;opacity:.85}
 .hero{background:linear-gradient(160deg,#0e1b2e,#16273f);color:#fff;padding:48px 0 42px}
 h1{font-family:"Songti SC",serif;font-size:30px;line-height:1.35;margin:0 0 12px}
 .hero p{font-size:16.5px;color:#cfd8e6;max-width:680px;margin:0 0 22px}
@@ -77,6 +77,10 @@ summary{font-weight:600;cursor:pointer;color:var(--navy)}
 .dis{color:var(--mut);font-size:13px;margin:30px 0;padding-top:16px;border-top:1px solid #e0e5ec}
 footer{background:var(--navy);color:#aab4c2;padding:26px 0;font-size:13px;margin-top:44px}
 footer a{color:#fff}
+.project-routes{display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px;margin:22px 0 0;padding:12px 18px;background:white;border:1px solid #dce3eb;border-left:3px solid var(--accent);border-radius:8px}
+.project-routes strong{color:var(--navy);font-size:16px}
+.project-routes a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;text-underline-offset:4px}
+@media(max-width:660px){.project-routes{display:grid;gap:1px;padding:13px 15px}.project-routes a{font-size:14px}}
 </style>
 <script src="/assets/funnel-v1.js?v=research-20261106-2" defer></script>
 <script defer src="/assets/buyer-intent.js?v=20261228"></script>
@@ -89,7 +93,7 @@ footer a{color:#fff}
 
 <div class="hero"><div class="wrap">
   <h1>明码标价，先测再买</h1>
-  <p>每档多少钱、给多少次检索、多少篇判决全文、速率上限是多少，全部写在这一页，不用联系销售。公开测试 Key 现在就能用；免费版可以自助领取，Pro 和团队版请联系商务。</p>
+  <p>先用公开测试 Key 验证检索和全文，再按调用量选 MCP 套餐。免费版可以自助领取，Pro 和团队版请联系商务。</p>
   <div class="btns">
     <a class="btn-gold" href="#test">30 秒开始测</a>
     <a class="btn-ghost" href="/mcp/claim/">免费领取一个月</a>
@@ -98,6 +102,12 @@ footer a{color:#fff}
 </div></div>
 
 <div class="wrap">
+
+<nav class="project-routes" aria-label="企业项目报价">
+  <strong>企业项目单独报价</strong>
+  <a href="/solutions/legal-data-integration/#inquiry">接入已有法务系统 →</a>
+  <a href="/solutions/legal-data-integrators/#rfq">内网建库与本地部署 →</a>
+</nav>
 
 <h2 id="test">一、30 秒开始测：公开 Key，不用注册</h2>
 <p>把下面这段粘进 Claude Desktop / Cursor / Claude Code 的 MCP 配置，重启客户端，直接用中文问「查一下民间借贷里保证人承担连带责任的判决，找 3 个」。</p>
@@ -265,7 +275,7 @@ footer a{color:#fff}
 <p style="margin:0">报价时请直接说明你的用途，我们按用途报，不绕弯子。</p>
 </div>
 
-<p>企业的<a href="/solutions/legal-data-integrators/#rfq">内网与离线部署</a>、<a href="/solutions/legal-data-integration/#inquiry">既有系统数据接入</a>按各自项目方案签约。样本、交付日期、离线更新批次和断档补齐在书面方案中分别确定。</p>
+<p>内网部署和既有系统数据接入按各自项目方案签约。样本、交付日期、离线更新批次和断档补齐在书面方案中分别确定。</p>
 
 <h3>标准数据授权的分期与交付</h3>
 <table>
