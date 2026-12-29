@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const channels = new Set(["workbuddy", "tencentcloud", "wps", "trae", "xiaohuanxiong", "yoyo", "autoclaw", "dumate", "mcpworld", "qwenwork", "doubao", "coze", "qoder", "teleagent", "skillhub", "modelscope", "dify", "kimi", "minimax_code", "deepseek_harness", "openclaw", "smithery", "claude", "chatgpt", "codex", "cursor", "antigravity", "hermes", "cherry_studio", "bailian", "huawei", "volcengine", "yuanbao", "github", "case_skill", "skill_bundle", "zcode", "myagents"]);
+const channels = new Set(["workbuddy", "tencentcloud", "wps", "trae", "xiaohuanxiong", "yoyo", "autoclaw", "dumate", "mcpworld", "qwenwork", "doubao", "coze", "qoder", "teleagent", "skillhub", "modelscope", "dify", "kimi", "minimax_code", "deepseek_harness", "openclaw", "smithery", "claude", "chatgpt", "codex", "cursor", "antigravity", "hermes", "cherry_studio", "bailian", "huawei", "volcengine", "yuanbao", "github", "case_skill", "skill_bundle", "zcode", "myagents", "glama", "mcpmarket_cn", "mcp_registry", "remotemcp", "maaslink", "awesome_china_mcp", "awesome_mcp_zh"]);
 function marketOf(b) {
  const market=channels.has(b.market)?b.market:'unknown';
  const market_via=market==='unknown'?'unknown':(['tag','referrer'].includes(b.market_via)?b.market_via:'manual');
