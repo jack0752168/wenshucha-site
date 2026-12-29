@@ -35,7 +35,7 @@
       "logo": { "@type": "ImageObject", "url": "https://www.wenshucha.com/favicon.svg" }
     },
     "datePublished": "2026-06-27",
-    "dateModified": "2026-11-25",
+    "dateModified": "2026-12-29",
     "mainEntityOfPage": "https://www.wenshucha.com/blog/judgment-api-integration-python-nodejs.html"
   }
   </script>
@@ -49,7 +49,7 @@
       {
         "@type": "Question",
         "name": "接裁判文书 API 一般需要哪些步骤?",
-        "acceptedAnswer": { "@type": "Answer", "text": "通常四步:一是拿到 API Key(MCP 公开测试 Key 可直接用,独享 Key 加微信 131-6872-7779 当场开通;放进环境变量,不要硬编码进代码或前端);二是调检索接口,带上关键词与过滤条件(案由、法院层级、地域、年份、判决结果)拿到命中列表;三是按返回的稳定 ID / 文书号取全文或结构化字段,并保留案号、法院、裁判日期以便回查;四是做好分页、限流退避与错误重试。具体接口路径、字段名以接口文档为准,本文给的是接入模式而非固定端点。" }
+        "acceptedAnswer": { "@type": "Answer", "text": "先用样品对齐文书标识和日期，再核对授权、鉴权和分页方式。用同一批样品验证查询、文书回查、去重和异常处理。MCP 公开测试 Key 只用于 MCP 试跑，REST API 以项目文档和授权为准。" }
       },
       {
         "@type": "Question",
@@ -64,7 +64,7 @@
       {
         "@type": "Question",
         "name": "接口返回的判决能直接展示给用户吗?要注意什么?",
-        "acceptedAnswer": { "@type": "Answer", "text": "可以展示检索结果与结构化字段,但要保留并展示案号回查原文,让用户能核对到原始判决,不要让摘要冒充权威来源;涉及个人信息的字段按合规要求脱敏处理。对法律 AI 产品,务必用检索到的真实判决做 grounding,而不是让模型凭记忆生成判例,否则会编造不存在的案号与裁判要旨。涉密或政企内网场景,可走私有化部署把数据落到本地。" }
+        "acceptedAnswer": { "@type": "Answer", "text": "请先核对书面授权中的最终用户和展示范围。内部检索、对外展示与再分发需要分别确认。样品验收时检查记录来源、正文可用性和脱敏情况。" }
       }
     ]
   }
@@ -124,6 +124,9 @@
     .faq-q{font-weight:600;color:var(--navy);margin-top:20px}
     footer{text-align:center;padding:40px 24px;color:var(--muted);font-size:13px;line-height:2;margin-top:40px}
     @media(max-width:640px){article{padding:32px 22px;margin-top:-20px}.hero h1{font-size:26px}}
+    article {overflow-wrap:anywhere}
+    article pre {max-width:100%;overflow:auto}
+    @media(max-width:600px){article table{display:block;max-width:100%;overflow-x:auto}article .callout{padding:15px}article .callout p:last-child{margin-bottom:0}}
   </style>
 <script src="/assets/funnel-v1.js" defer></script>
 </head>
@@ -143,12 +146,18 @@
     <article>
       <p class="lead">如果你要在裁判文书数据上盖一个产品——类案检索、案件研判、合规尽调、法律 RAG 问答——最先要打通的,不是模型,而是<strong>把一份干净、可过滤、可回查的判决数据稳定地拉进你的服务</strong>。这篇是写给后端工程师的接入实战:鉴权怎么放、检索怎么调、分页和过滤怎么写、原文怎么回查、限流和重试怎么兜底,Python 与 Node.js 两种语言都给可直接改的骨架。文中的接口路径与字段名一律用占位,<strong>以你拿到的接口文档为准</strong>,本文教的是接入模式,不是某个固定端点。</p>
 
+      <div class="callout">
+        <strong>先用一份样品决定怎么接</strong>
+        <p>把数据导入法务系统时，先从<a href="/solutions/legal-data-integration/">企业法律数据接入页下载合成 JSON 样品</a>。以 record_id 区分记录，核对 DEMO-A02 的裁判日期是否保持为空。再导入一次，检查同一个标识是否产生重复记录。</p>
+        <p>只想在 Claude Desktop 或 Cursor 里核对判词，可以按<a href="https://www.wenshucha.com/mcp/quickstart/">文书查 MCP 接入指南</a>配置客户端，用一个已知案号测试取正文。公开测试 Key 仅用于 MCP，不能套用到下面的 REST 示例。</p>
+      </div>
+
       <h2>一、接入前先想清楚三件事</h2>
       <p>动手写代码之前,先把这三个决定定下来,能省掉后面大半返工:</p>
       <ul>
         <li><strong>你要的是"检索"还是"全量"?</strong>多数产品要的是按需检索(给关键词+条件拿命中),而训练/统计场景要的是批量导出。两种走法不一样:检索走 API 实时调用,批量走数据集交付或带游标的分页拉取。先确认自己属于哪类。</li>
         <li><strong>过滤维度有哪些?</strong>裁判文书真正值钱的不是全文搜索,而是能按<strong>案由、法院层级、地域、年份、判决结果</strong>精确切片。接入前列出你产品需要的过滤维度,确认数据源是否有对应的结构化字段。</li>
-        <li><strong>要不要案号回查原文?</strong>任何严肃的法律产品,检索结果都必须能回查到原始判决供核对。接入时就要把原文链接 / 稳定 ID 一起存下来,别等产品上线才发现摘要无法溯源。</li>
+        <li><strong>要不要案号回查原文?</strong>任何严肃的法律产品,检索结果都必须能回查到原始判决供核对。接入时就要保存稳定的文书 ID、案号、法院与日期，原文链接缺失时保留空值,别等产品上线才发现摘要无法溯源。</li>
       </ul>
 
       <h2>二、鉴权:API Key 怎么放才安全</h2>
@@ -299,7 +308,7 @@ for (const hit of data.items ?? []) {
       </div>
 
       <div class="callout">
-        <p><strong>涉密 / 政企内网场景:</strong>如果你的产品要服务政府、国企或处理敏感案件,数据不能出域,可走<strong>私有化部署</strong>——把 1.6 亿+ 裁判文书与检索能力整套落到你的机房,内网调用同样的接口形态,详见 <a href="/#onpremise">私有化方案</a>。</p>
+        <p><strong>验收环境不能联网怎么办？</strong>请先核对<a href="/solutions/legal-data-integrators/">裁判文书本地部署与离线更新清单</a>。用约定的样品在断网环境验证导入、查询和增量回放。数据范围、检索服务和实施工作分别写入交付方案。</p>
       </div>
 
       <h2>九、常见问题</h2>
@@ -308,11 +317,11 @@ for (const hit of data.items ?? []) {
       <p class="faq-q">Q:检索响应慢 / 偶发超时怎么办?</p>
       <p>A:先确认是否命中了限流(429);其次给高频查询加一层结果缓存(同样的关键词+过滤短时间内别重复打);批量场景降并发、加退避。生产建议把检索服务和模型推理拆开,互不阻塞。</p>
       <p class="faq-q">Q:能先小范围试再付费扩量吗?</p>
-      <p>A:可以。建议先用公开测试 Key 或加微信开通免费版,用一个真实场景把"检索→回查→展示/grounding"全链路跑通,确认数据覆盖与字段满足产品需要,再谈正式额度与价格。</p>
+      <p>先按实际使用方式试跑。后端集成先对照合成样品确认能否导入，再约定真实样本、使用范围和接口文档。MCP 可以先验证客户端是否能检索、读取可用正文和核对引文。</p>
 
       <div class="cta-box">
         <h3>先测再买:公开测试 Key 现在就能用</h3>
-        <p>MCP 公开 Key 每个 IP 每天 20 次不用申请;REST API Key 与更多额度加微信 131-6872-7779 当场开通。先跑通再谈扩量。</p>
+        <p>公开 MCP 测试每个 IP 每天合计最多 20 次工具调用，其中最多读取 5 篇正文。生产接口、批量交付与使用授权请单独确认。</p>
         <a class="btn" href="tel:+8613168727779">📞 联系商务 Jack · 131 6872 7779</a>
         <p style="margin-top:14px;font-size:13px;color:rgba(255,255,255,.6)">或邮件 chenjiaxin@wenshucha.com · 查看 <a href="https://www.wenshucha.com/pricing/" style="color:var(--accent-2)">API / MCP 定价</a></p>
       </div>
@@ -322,7 +331,7 @@ for (const hit of data.items ?? []) {
   </div>
 
   <footer>
-    文书查 · 全国全量裁判文书数据服务 · 深圳星谱网络科技有限公司<br/>
+    文书查 · 裁判文书数据服务 · 深圳星谱网络科技有限公司<br/>
     商务对接 Jack · <a href="tel:+8613168727779">131 6872 7779</a> · <a href="mailto:chenjiaxin@wenshucha.com">chenjiaxin@wenshucha.com</a><br/>
     <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">粤ICP备2025437990号-2</a>
   </footer>

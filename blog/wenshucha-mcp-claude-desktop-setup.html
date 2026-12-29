@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0e1b2e" />
 
   <title>5 分钟把文书查接入 Claude Desktop:用 MCP 让 AI 直接查 1.6 亿裁判文书(2026 实战)| 文书查</title>
-  <meta name="description" content="手把手教你用 MCP(Model Context Protocol)把 1.6 亿+ 裁判文书接入 Claude Desktop / Cursor:用公开测试 Key、改 claude_desktop_config.json、验证连接、第一次类案检索。法律 AI 开发者与法律科技团队的最快上手路径。" />
+  <meta name="description" content="手把手教你用 MCP(Model Context Protocol)把 约 1.6 亿条裁判文书记录接入 Claude Desktop / Cursor:用公开测试 Key、改 claude_desktop_config.json、验证连接、第一次类案检索。法律 AI 开发者与法律科技团队的最快上手路径。" />
   <meta name="keywords" content="文书查 MCP,Claude Desktop 法律,裁判文书 MCP,法律 MCP server,Claude 接入裁判文书,类案检索 MCP,法律 AI MCP,Cursor 法律,裁判文书 API 接入,法律大模型数据源" />
   <meta name="author" content="文书查 / 深圳星谱网络科技有限公司" />
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
@@ -35,7 +35,7 @@
       "logo": { "@type": "ImageObject", "url": "https://www.wenshucha.com/favicon.svg" }
     },
     "datePublished": "2026-06-21",
-    "dateModified": "2026-11-25",
+    "dateModified": "2026-12-29",
     "mainEntityOfPage": "https://www.wenshucha.com/blog/wenshucha-mcp-claude-desktop-setup.html"
   }
   </script>
@@ -49,17 +49,17 @@
       {
         "@type": "Question",
         "name": "什么是 MCP?为什么法律 AI 要用 MCP 接入裁判文书?",
-        "acceptedAnswer": { "@type": "Answer", "text": "MCP(Model Context Protocol,模型上下文协议)是一种让 AI 助手调用外部工具和数据源的开放标准。把文书查的 MCP 服务接到 Claude Desktop、Cursor 等客户端后,AI 就能在对话里直接检索 1.6 亿+ 裁判文书,返回带案号、法院、裁判日期的真实结果,而不是凭训练记忆编造判例。对法律 AI 来说,这把会编法条的通用模型变成了能引用真实判决的可溯源助手。" }
+        "acceptedAnswer": { "@type": "Answer", "text": "MCP 是 AI 客户端调用工具的协议。接入文书查后，客户端可以检索记录、按案号读取库内可用正文、核对案号和判词。命中记录后仍须核对文书类型、正文完整性和引用上下文。" }
       },
       {
         "@type": "Question",
         "name": "接入文书查 MCP 需要写代码吗?",
-        "acceptedAnswer": { "@type": "Answer", "text": "不需要。在 Claude Desktop 里接入只是改一个 JSON 配置文件(claude_desktop_config.json),填入 MCP 服务地址和你的 API key,重启客户端即可,全程不超过 5 分钟。如果你要把它接进自己的应用,则用 REST API(tob.wenshucha.com/api/v1),提供 Python/Node 示例。" }
+        "acceptedAnswer": { "@type": "Answer", "text": "Claude Desktop 的本机配置使用 command、args 和 mcp-remote。Cursor 使用 url 和 headers。请按文书查 MCP 接入指南选择客户端配置，并分别核实工具列表和正文读取结果。" }
       },
       {
         "@type": "Question",
         "name": "怎么拿到文书查 MCP 的 Key?",
-        "acceptedAnswer": { "@type": "Answer", "text": "不用申请:公开测试 Key wsc_demo_public 直接印在 www.wenshucha.com/mcp/quickstart/ 上,每个 IP 每天 20 次。要独享额度加微信 131-6872-7779 当场开通:免费版 1,000 次/月不收费,开发者 Pro ¥99/月 50,000 次含 5,000 篇全文。先小范围验证再决定是否扩量或私有化部署。" }
+        "acceptedAnswer": { "@type": "Answer", "text": "文书查 MCP 接入指南提供共享测试配置，每个 IP 每天合计最多 20 次工具调用，其中最多 5 篇正文。申请一个月独立试用时，请填写资料、验证邮箱，按页面提示添加商务微信，再回到领取页复制专属 Key。" }
       },
       {
         "@type": "Question",
@@ -129,6 +129,9 @@
     .step{font-family:"Songti SC",serif;color:var(--accent);font-weight:700}
     footer{text-align:center;padding:40px 24px;color:var(--muted);font-size:13px;line-height:2;margin-top:40px}
     @media(max-width:640px){article{padding:32px 22px;margin-top:-20px}.hero h1{font-size:24px}pre{font-size:12px}}
+    article {overflow-wrap:anywhere}
+    article pre {max-width:100%;overflow:auto}
+    @media(max-width:600px){article table{display:block;max-width:100%;overflow-x:auto}article .callout{padding:15px}article .callout p:last-child{margin-bottom:0}}
   </style>
 <script src="/assets/funnel-v1.js" defer></script>
 </head>
@@ -146,7 +149,7 @@
 
   <div class="wrap">
     <article>
-      <p class="lead">通用大模型最致命的法律短板,是<strong>它会"一本正经地编判例"</strong>——案号像模像样,引用的法条却对不上,你根本不敢拿去办案。解决办法不是换一个更大的模型,而是给它接一个能查真实判决的数据源。本文用最短的路径演示:如何用 <strong>MCP(Model Context Protocol)</strong>把文书查的 1.6 亿+ 裁判文书接进 Claude Desktop,让 AI 在对话里直接检索、返回<strong>带案号可核验</strong>的真实判例。全程改一个配置文件,不到 5 分钟。</p>
+      <p class="lead">手里有案号，怎样用 Claude Desktop 核对一段判词？这篇教程演示如何连接文书查 MCP、检索裁判文书，再用同一案号回查库内可用正文。开始前请准备一份自己能核对的公开判决。</p>
 
       <h2>一、先搞清楚:MCP 到底解决什么问题</h2>
       <p>MCP 是一种让 AI 助手调用外部工具和数据的开放协议。你可以把它理解成"给大模型装的标准化数据接口"——装上之后,Claude / Cursor 这类客户端就能在回答前先去外部数据源查一遍,再基于查到的真实内容作答。</p>
@@ -154,9 +157,9 @@
       <table>
         <thead><tr><th></th><th>不接数据源(裸用大模型)</th><th>接入文书查 MCP 之后</th></tr></thead>
         <tbody>
-          <tr><td><strong>判例来源</strong></td><td>凭训练记忆生成,可能是编的</td><td>实时检索 1.6 亿+ 真实裁判文书</td></tr>
-          <tr><td><strong>可溯源</strong></td><td>无法核对,案号常对不上</td><td>每条结果附案号、法院、裁判日期,可回中国裁判文书网核对</td></tr>
-          <tr><td><strong>时效</strong></td><td>停在训练截止日</td><td>数据每日同步,新判决约 24 小时内可查</td></tr>
+          <tr><td><strong>判例来源</strong></td><td>凭训练记忆生成,可能是编的</td><td>检索约 1.6 亿条裁判文书记录</td></tr>
+          <tr><td><strong>可溯源</strong></td><td>无法核对,案号常对不上</td><td>用可用的案号、法院和裁判日期回查原始来源</td></tr>
+          <tr><td><strong>时效</strong></td><td>停在训练截止日</td><td>按本库实际收录核对，不能保证特定日期或案件已收录</td></tr>
           <tr><td><strong>能不能办案用</strong></td><td>不敢</td><td>可作为类案检索与初判的起点</td></tr>
         </tbody>
       </table>
@@ -166,8 +169,8 @@
       <p>接入前你只需要一样东西:一把 <code>x-api-key</code>。文书查把一把<strong>公开测试 Key</strong>直接印在了网页上,不用注册、不用申请:</p>
       <ul>
         <li>端点:<code>https://mcp.wenshucha.com/mcp</code>(远程 MCP Streamable HTTP；Claude Desktop 的本机配置需通过 mcp-remote 转接)</li>
-        <li>公开测试 Key:<code>wsc_demo_public</code>,每个 IP 每天 20 次,四个工具全开</li>
-        <li>要独享额度:加微信 <strong>131-6872-7779</strong>(备注「MCP」)当场开通——免费版 1,000 次/月不收费,开发者 Pro ¥99/月 50,000 次 + 5,000 篇判决全文。完整价目与同行对比见 <a href="https://www.wenshucha.com/pricing/" target="_blank" rel="noopener">定价页</a>,接入细节见 <a href="https://www.wenshucha.com/mcp/quickstart/" target="_blank" rel="noopener">接入指南</a>。</li>
+        <li>公开测试 Key:<code>wsc_demo_public</code>,每个 IP 每天合计最多 20 次调用，其中最多 5 篇正文</li>
+        <li>按<a href="https://www.wenshucha.com/mcp/quickstart/" target="_blank" rel="noopener">文书查 MCP 接入指南</a>选择客户端配置。需要独立试用额度可<a href="/mcp/claim/">按官网步骤领取一个月试用</a>，正式额度见<a href="https://www.wenshucha.com/pricing/" target="_blank" rel="noopener">定价页</a>。</li>
       </ul>
       <div class="callout">
         <p><strong>为什么先测再谈量?</strong> 先用公开 Key 在你真实的几个问题上跑一遍,确认检索召回与返回的案号、法院、裁判日期确实能用,再决定走云端 Pro 扩量还是私有化离线部署。别一上来就签大单——先验证数据质量。</p>
@@ -204,7 +207,7 @@
       <p>完全退出并重新打开 Claude Desktop。连接成功后,输入框旁会出现 MCP 工具图标,展开能看到 <code>wenshucha</code> 提供的检索工具。验证一句最简单的:</p>
       <pre><code>用文书查检索:近三年 劳动合同 违法解除 二倍赔偿 的二审改判案例,
 列 3 个,给案号、法院和裁判日期。</code></pre>
-      <p>如果 Claude 调起了文书查工具、返回了带案号、法院、裁判日期的结果,就说明接通了。<strong>看到真实案号 + 法院 + 裁判日期 = 成功。</strong>本库不提供原文链接,溯源请拿这三元组回中国裁判文书网核对。</p>
+      <p>如果检索返回匹配记录，接着用同一案号调用 <code>get_judgment</code>，对照文书类型和裁判主文，再用 <code>verify_quote</code> 核对引文。未命中、正文缺失和正文截断应分别记录，不能只凭检索列表认定核验成功。需要对照操作时可查看<a href="/mcp/quickstart/#trial-check">核验步骤与失败示例</a>。</p>
 
       <h2>四、接进自己的应用:用 REST API</h2>
       <p>MCP 适合在 AI 客户端里"让 AI 自己查";如果你要把检索接进自己的产品后端(做 RAG、批量检索、评测),用 REST API 更可控。基本调用示意:</p>
@@ -212,13 +215,13 @@
 import requests
 
 resp = requests.post(
-    "https://tob.wenshucha.com/api/v1/search",
+    "&lt;项目文档约定的检索地址&gt;",
     headers={"Authorization": "Bearer &lt;你的 key&gt;"},
     json={"query": "民间借贷 担保 连带责任", "size": 10},
 )
 for hit in resp.json().get("data", []):
-    print(hit["case_no"], hit["court"], hit["url"])</code></pre>
-      <p>返回的每条记录都带结构化字段(案号、法院、审级、案由、当事人脱敏、裁判结果)和案号、法院、裁判日期,直接可以喂进你的检索/重排/grounding 流程。完整字段与端点见开发者文档与 <a href="/#onpremise">API/MCP 定价页</a>。</p>
+    print(hit.get("case_no"), hit.get("court"), hit.get("document_date"))</code></pre>
+      <p>这里的地址和字段仅为示意。对接自有系统前，可先用<a href="/solutions/legal-data-integration/">企业法律数据接入样品</a>核对文书标识、日期和空字段。费用见<a href="/pricing/">定价页</a>，机构授权以书面方案为准。</p>
 
       <h2>五、MCP vs REST API:怎么选</h2>
       <table>
@@ -239,32 +242,32 @@ for hit in resp.json().get("data", []):
         <li><strong>初判参考</strong>:结合类案的赔偿区间和改判情况,给出一个有判例支撑的初步预判区间(强调:供参考,不替代律师判断)。</li>
       </ul>
       <div class="callout">
-        <p><strong>一句话提醒</strong>:MCP 接入解决的是"让 AI 用真实判决说话",但它是云端调用,适合验证与中小用量。对<strong>数据不能出内网</strong>的律所、法院、检察院、政府,正确路径是先用 MCP 验证检索质量,再上<a href="/#onpremise">私有化离线部署</a>(全量数据 + 模型都跑在内网)。</p>
+        <p><strong>律所内网不能连接公网时</strong>，请先核对<a href="/solutions/legal-data-integrators/">裁判文书本地部署的授权与验收清单</a>。可用样本验证断网检索及更新。检索服务、模型和硬件是否包含在交付中需要分别确认。</p>
       </div>
 
       <h2>七、常见问题</h2>
       <p class="faq-q">Q:接入要不要懂 MCP 协议本身?</p>
       <p>A:不用。Claude Desktop 已经把协议封装好了,你只是在配置文件里登记一个服务。会改 JSON、会复制粘贴 key 就够。</p>
       <p class="faq-q">Q:公开 Key 和各档位有什么限制?</p>
-      <p>A:公开测试 Key 每个 IP 每天 20 次;免费版 1,000 次/月含 100 篇全文;开发者 Pro ¥99/月 50,000 次含 5,000 篇全文;团队版 ¥4,800/年。所有档位四个工具全开,只差次数、全文篇数和速率。开通加微信 131-6872-7779,当场发 Key。</p>
+      <p>公开测试每个 IP 每天合计最多 20 次工具调用，其中最多 5 篇正文。独立试用和付费方案的调用与全文额度见定价页。</p>
       <p class="faq-q">Q:Cursor / Cline / 自研助手能接吗?</p>
-      <p>A:能。任何支持 MCP 的客户端配置方式都类似(登记服务 + 填 key);自研后端则走 REST API。</p>
+      <p>Cursor 使用 url 和 headers，Claude Desktop 使用 command 和 args。其他客户端请先确认支持的传输及鉴权方式。</p>
       <p class="faq-q">Q:返回的判决会不会有当事人隐私问题?</p>
-      <p>A:数据均来自人民法院公开渠道,个人敏感信息已按公开口径脱敏;返回案号、法院、裁判日期,可回中国裁判文书网自行核对。</p>
+      <p>请检查返回内容与授权用途，涉及敏感信息的材料不要上传到未经批准的服务。需要引用时请核对法院、案号、裁判日期与原始文书。</p>
 
       <div class="cta-box">
         <h3>5 分钟把判例库接进你的 AI:公开 Key 现在就能用</h3>
-        <p>不用申请,粘一段配置就能测;要更多额度加微信 131-6872-7779 当场开通。需要私有化离线部署的律所/政府,可直接约方案与 demo。</p>
+        <p>用共享测试配置核对一份公开文书，再按需要选择独立试用或团队接入。</p>
         <a class="btn" href="tel:+8613168727779">📞 联系商务 Jack · 131 6872 7779</a>
         <p style="margin-top:14px;font-size:13px;color:rgba(255,255,255,.6)">或邮件 chenjiaxin@wenshucha.com · <a href="https://www.wenshucha.com/pricing/" style="color:var(--accent-2)">定价与开通</a> · <a href="https://www.wenshucha.com/mcp/quickstart/" style="color:var(--accent-2)">接入指南</a></p>
       </div>
 
-      <p style="font-size:13px;color:var(--muted);margin-top:24px">相关阅读:<a href="/blog/legal-data-platform-comparison-2026.html">法律 AI 数据底座选型:文书查 vs 北大法宝 vs 无讼 vs Alpha</a> · <a href="/case-search/">律师工作台:案件胜算量化</a> · <a href="/#onpremise">裁判文书 API / MCP 定价</a></p>
+      <p style="font-size:13px;color:var(--muted);margin-top:24px">相关阅读:<a href="/blog/legal-data-platform-comparison-2026.html">法律 AI 数据底座选型:文书查 vs 北大法宝 vs 无讼 vs Alpha</a> · <a href="/case-search/">律师工作台:案件胜算量化</a> · <a href="/pricing/">裁判文书 API / MCP 定价</a></p>
     </article>
   </div>
 
   <footer>
-    文书查 · 全国全量裁判文书数据服务 · 深圳星谱网络科技有限公司<br/>
+    文书查 · 裁判文书数据服务 · 深圳星谱网络科技有限公司<br/>
     商务对接 Jack · <a href="tel:+8613168727779">131 6872 7779</a> · <a href="mailto:chenjiaxin@wenshucha.com">chenjiaxin@wenshucha.com</a><br/>
     <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">粤ICP备2025437990号-2</a>
   </footer>

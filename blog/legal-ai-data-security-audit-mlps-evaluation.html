@@ -35,7 +35,7 @@
       "logo": { "@type": "ImageObject", "url": "https://www.wenshucha.com/favicon.svg" }
     },
     "datePublished": "2026-07-13",
-    "dateModified": "2026-11-25",
+    "dateModified": "2026-12-29",
     "mainEntityOfPage": "https://www.wenshucha.com/blog/legal-ai-data-security-audit-mlps-evaluation.html"
   }
   </script>
@@ -118,6 +118,9 @@
     .faq-q{font-weight:600;color:var(--navy);margin-top:20px}
     footer{text-align:center;padding:40px 24px;color:var(--muted);font-size:13px;line-height:2;margin-top:40px}
     @media(max-width:640px){article{padding:32px 22px;margin-top:-20px}.hero h1{font-size:26px}}
+    article {overflow-wrap:anywhere}
+    article pre {max-width:100%;overflow:auto}
+    @media(max-width:600px){article table{display:block;max-width:100%;overflow-x:auto}article .callout{padding:15px}article .callout p:last-child{margin-bottom:0}}
   </style>
 <script src="/assets/funnel-v1.js" defer></script>
 </head>
@@ -136,6 +139,12 @@
   <div class="wrap">
     <article>
       <p class="lead">法律 AI 私有化部署,选型、采购、<a href="/blog/legal-ai-acceptance-testing-evaluation.html">效果验收</a>都过了,系统也<a href="/blog/legal-ai-private-deployment-monitoring-alerting.html">跑起来了</a>,可对政法机关和大所来说,还有最后一道、也常常是最硬的一道关:<strong>数据安全审计与等保测评能不能过。</strong>过不了,系统再好也上不了生产。麻烦在于,很多单位把它当成普通信息系统的等保来准备——做好防火墙、访问控制、日志留痕就报测评,结果被测评机构一连串「你这个训练数据哪来的、检索会不会串客户、提示注入试过没有」问住。<strong>法律 AI 有一批普通系统没有的安全风险,而这些恰恰是它最容易出事、也最容易被追问的地方。</strong>本文讲清楚:等保测评到底测什么、法律 AI 特有的六类风险怎么自查、等保三级测评的完整流程与常见扣分项,以及一份可以直接照用的过审自查清单。</p>
+
+      <div class="callout">
+        <strong>采购前，先画清数据会经过哪些系统。</strong>
+        <p>如果由企业系统调用接口，可对照<a href="/solutions/legal-data-integration/">企业法律数据接入的字段样品</a>，逐项标出哪些字段需要传输、存储和展示。</p>
+        <p>如果验收要求断网运行，可按<a href="/solutions/legal-data-integrators/">本地部署样本验收清单</a>，检查断网后能否查询、重复导入是否新增记录，以及缺失的增量包怎样补齐。</p>
+      </div>
 
       <h2>一、先分清:这道关有两件事,不是一件</h2>
       <p>单位里常把「数据安全审计」和「等保测评」混着说,其实是两件事,过审前先分清,准备起来才不乱:</p>
@@ -223,7 +232,7 @@
         <h3>私有化部署,连过审材料一起交付</h3>
         <p>文书查提供约1.6亿条裁判文书记录的数据合作沟通，记录数不等于案件数或完整正文数。先核当期覆盖、样本、最终使用方与授权用途；数据交付、增量、检索对接、实施和运维分别按书面方案确认，不包含默认模型、认证或固定服务期。</p>
         <a class="btn" href="tel:+8613168727779">📞 联系商务 Jack · 131 6872 7779</a>
-        <p style="margin-top:14px;font-size:13px;color:rgba(255,255,255,.6)">或邮件 chenjiaxin@wenshucha.com · 查看 <a href="/#onpremise" style="color:var(--accent-2)">私有化方案详情</a> · <a href="/#onpremise" style="color:var(--accent-2)">API/MCP 定价</a></p>
+        <p style="margin-top:14px;font-size:13px;color:rgba(255,255,255,.6)">或邮件 chenjiaxin@wenshucha.com · 查看 <a href="/solutions/legal-data-integrators/" style="color:var(--accent-2)">私有化方案详情</a> · <a href="/pricing/" style="color:var(--accent-2)">API/MCP 定价</a></p>
       </div>
 
       <p style="font-size:13px;color:var(--muted);margin-top:24px">相关阅读:<a href="/blog/judicial-data-platform-security-compliance.html">司法数据中台等保三级合规架构</a> · <a href="/blog/legal-data-classification-grading.html">法律数据怎么分类分级</a> · <a href="/blog/law-firm-data-compliance-confidentiality.html">律所私有化与客户保密义务</a> · <a href="/blog/legal-ai-private-deployment-monitoring-alerting.html">私有化法律 AI 运维监控告警</a> · <a href="/blog/legal-ai-vendor-due-diligence.html">法律 AI 供应商尽职调查</a> · <a href="/blog/law-firm-private-ai-deployment-guide.html">律所 AI 私有化部署指南</a></p>
@@ -231,7 +240,7 @@
   </div>
 
   <footer>
-    文书查 · 全国全量裁判文书数据服务 · 深圳星谱网络科技有限公司<br/>
+    文书查 · 裁判文书数据服务 · 深圳星谱网络科技有限公司<br/>
     商务对接 Jack · <a href="tel:+8613168727779">131 6872 7779</a> · <a href="mailto:chenjiaxin@wenshucha.com">chenjiaxin@wenshucha.com</a><br/>
     <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">粤ICP备2025437990号-2</a>
   </footer>
