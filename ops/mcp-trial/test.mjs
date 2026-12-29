@@ -23,3 +23,29 @@ test('lease authentication and persisted private material',t=>{const {store}=set
 test('different recipients get independent keys and their own month from receipt',t=>{const {store,advance}=setup(t);const a=requestAndMail(store);store.verify(a.token,a.code);const j=store.poll('test');store.complete({...j,ok:true,key:j.payload.key,expires:j.payload.expires});advance(3*86400000);const b=requestAndMail(store,{...profile,phone:'13800000002',email:'second@example.com'});store.verify(b.token,b.code);const k=store.poll('test');store.complete({...k,ok:true,key:k.payload.key,expires:k.payload.expires});assert.notEqual(j.payload.key,store.status(b.token).key);assert.equal(store.status(b.token).expires,'2026-12-26');assert.equal(j.payload.expires,'2026-12-23');});
 test('verified grant and recovery session survive reopening the durable store',t=>{const {store,dir}=setup(t);const {token,code}=requestAndMail(store);store.verify(token,code);const j=store.poll('test');store.complete({...j,ok:true,key:j.payload.key,expires:j.payload.expires});const reopened=new TrialStore({file:dir+'/trial.db',secret:store.key.toString('hex'),now:store.now,requireWorker:false});try{assert.equal(reopened.status(token).key,j.payload.key);assert.equal(reopened.crmNext().id,j.payload.id);assert.equal(reopened.poll('test'),null);}finally{reopened.close();}});
 test('HTTP origin/auth/size boundaries and private session cookie',async t=>{const {store}=setup(t);const server=createServer({store,workerToken:'test-worker-secret',crmToken:'test-crm-secret',origin:'http://test.local',secureCookie:false});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));const url='http://127.0.0.1:'+server.address().port+'/api/mcp-trial/';const post=(endpoint,body={},headers={})=>fetch(url+endpoint,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)});assert.equal((await post('request',profile)).status,403);assert.equal((await post('internal/poll')).status,401);assert.equal((await post('internal/crm/poll',{}, {Authorization:'Bearer test-worker-secret'})).status,401);const r=await post('request',profile,{Origin:'http://test.local'});assert.equal(r.status,200);const cookie=r.headers.get('set-cookie');assert.match(cookie,/HttpOnly/);assert.match(cookie,/SameSite=Strict/);assert.ok(!(await r.text()).includes('token'));const noSession=await fetch(url+'status');assert.equal(noSession.status,401);});
+
+test('channel is linked to the original verified trial, never overwritten on recovery',t=>{
+ const {store,advance}=setup(t);
+ const a=requestAndMail(store,{...profile,market:'workbuddy',market_via:'tag'});
+ const pending=store.verify(a.token,a.code);
+ assert.match(pending.trial_ref,/^WS-[0-9A-F]{12}$/);
+ const j=store.poll('test');
+ store.complete({...j,ok:true,key:j.payload.key,expires:j.payload.expires});
+ advance(90000);
+ const b=requestAndMail(store,{...profile,market:'wps',market_via:'manual'});
+ assert.equal(store.verify(b.token,b.code).trial_ref,pending.trial_ref);
+ const lead=store.crmNext();
+ assert.equal(lead.trial_ref,pending.trial_ref);
+ assert.equal(lead.market,'workbuddy');
+ assert.equal(lead.market_via,'tag');
+ assert.equal(lead.source,'mcp-selfserve');
+ assert.ok(!JSON.stringify(lead).includes(j.payload.key));
+});
+test('unknown or arbitrary market inputs never enter the ledger',t=>{
+ const {store}=setup(t);
+ const a=requestAndMail(store,{...profile,market:'not-a-market.example?email=private',market_via:'evil'});
+ store.verify(a.token,a.code);
+ const j=store.poll('test');
+ assert.equal(j.payload.profile.market,'unknown');
+ assert.equal(j.payload.profile.market_via,'unknown');
+});

@@ -17,6 +17,13 @@ class CRMTest(unittest.TestCase):
                      'profile': {'name': '张三', 'company': '某某有限公司', 'phone': '13800000001', 'email': 'one@example.com'},
                      'plan': 'free', 'expires': '2026-12-23', 'issued_day': '2026-11-23', 'key_mask': 'wsc_free_…abcd'}
 
+    def test_market(self):
+        self.lead.update(market='trae', market_via='manual', trial_ref='WS-ABCDEF012345')
+        upsert_trial(self.file, self.lead)
+        upsert_trial(self.file, dict(self.lead,market='wps'))
+        trial=json.loads(self.file.read_text())['companies'][1]['mcp_trials'][0]
+        self.assertEqual((trial['market'],trial['market_via'],trial['trial_ref']), ('trae','manual','WS-ABCDEF012345'))
+
     def test_idempotence_and_no_outreach(self):
         one = upsert_trial(self.file, self.lead)
         two = upsert_trial(self.file, self.lead)

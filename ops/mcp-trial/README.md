@@ -31,3 +31,14 @@ Tests: `node --test ops/mcp-trial/test.mjs` and
 `python3 -m unittest discover -s ops/mcp-trial -p test_crm.py`.
 Live acceptance additionally needs mailbox receipt, public issuance, all four MCP
 tools, CRM readback, and evidence that paid customer entries remain unchanged.
+
+## Market attribution (2026-12-29)
+
+Only allowlisted market names enter the optional trial field. Tagged links and matching
+referrers preselect a value for up to 30 minutes in the same tab, and users may correct
+or remove it. This is an acquisition signal, never authorization or proof of purchase.
+An authenticated customer can show the short WS reference to sales. The full original
+trial ID and channel stay in the verified CRM entry, including on key recovery.
+Only a confirmed cash receipt recorded against one unique verified trial or a directly
+reported channel counts as a payment. Plan changes, grants, traffic and IP overlaps
+are not receipts. There is no bank or payment-provider integration in this release.

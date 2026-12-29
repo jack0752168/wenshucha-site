@@ -76,6 +76,10 @@ function config() {
 function display(data) {
     clearTimeout(pollTimer);
     current = data;
+    const ref = /^WS-[0-9A-F]{12}$/.test(data.trial_ref || '') ? data.trial_ref : '';
+    $('trial-ref').textContent = ref ? ' ' + ref : '';
+    $('receipt-ref').hidden = !ref;
+    $('receipt-ref').textContent = ref ? '开通或续费时可向商务提供试用编号 ' + ref + '，无需发送 Key。' : '';
     if (data.state === 'pending' || data.state === 'active') {
         if (!wechatContinued) {
             if (panel !== 'wechat') message('');

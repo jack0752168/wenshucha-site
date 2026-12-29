@@ -107,7 +107,10 @@ def upsert_trial(file, lead):
             for k, v in [('phone', person['phone']), ('name', person['name'])]:
                 if not existing.get(k):
                     existing[k] = v
-        trials.append({k: lead[k] for k in ('id', 'plan', 'expires', 'issued_day', 'key_mask', 'source')})
+        trial = {k: lead[k] for k in ('id', 'plan', 'expires', 'issued_day', 'key_mask', 'source')}
+        trial.update(market=lead.get('market', 'unknown'), market_via=lead.get('market_via', 'unknown'),
+                     trial_ref=lead.get('trial_ref') or 'WS-' + lead['id'].replace('-', '')[:12].upper())
+        trials.append(trial)
         company['last_touch'] = max(company.get('last_touch') or '', lead['issued_day'])
         data.setdefault('meta', {})['updated'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
         return data

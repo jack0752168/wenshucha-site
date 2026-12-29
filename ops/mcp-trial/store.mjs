@@ -3,6 +3,14 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
+const channels = new Set(["workbuddy", "tencentcloud", "wps", "trae", "xiaohuanxiong", "yoyo", "autoclaw", "dumate", "mcpworld", "qwenwork", "doubao", "coze", "qoder", "teleagent", "skillhub", "modelscope", "dify", "kimi", "minimax_code", "deepseek_harness", "openclaw", "smithery", "claude", "chatgpt", "codex", "cursor", "antigravity", "hermes", "cherry_studio", "bailian", "huawei", "volcengine", "yuanbao", "github", "case_skill", "skill_bundle", "zcode", "myagents"]);
+function marketOf(b) {
+ const market=channels.has(b.market)?b.market:'unknown';
+ const market_via=market==='unknown'?'unknown':(['tag','referrer'].includes(b.market_via)?b.market_via:'manual');
+ return {market,market_via};
+}
+function trialRef(id) {return 'WS-'+id.replaceAll('-','').slice(0,12).toUpperCase();}
+
 export class TrialError extends Error { constructor(status,code,message){super(message);Object.assign(this,{status,code});} }
 const fail=(status,code,message)=>{throw new TrialError(status,code,message);};
 export const day=(time)=>new Date(time+8*3600000).toISOString().slice(0,10);
@@ -44,7 +52,7 @@ export class TrialStore {
  job(kind,payload){const id=crypto.randomUUID();this.db.prepare('INSERT INTO jobs(id,kind,payload,available,created) VALUES(?,?,?,?,?)').run(id,kind,this.encrypt(payload),this.now(),this.now());return id;}
  request(b,ip){
   this.requireOnline();if(b.website)fail(400,'request','申请信息不正确');
-  const {email,identity}=emailIdentity(b.email),profile={...profileOf(b),email};
+  const {email,identity}=emailIdentity(b.email),profile={...profileOf(b),email,...marketOf(b)};
   return this.transaction(()=>{
    this.rate('mail',identity,60000,1);this.rate('mail',identity,86400000,5);this.rate('ip',ip,3600000,10);this.rate('ip',ip,86400000,30);this.rate('global','global',86400000,200);
    const emailId=this.hash(identity),phoneId=this.hash(profile.phone),now=this.now();
@@ -80,9 +88,9 @@ export class TrialStore {
   });return this.status(token);
  }
  status(token){const c=this.challenge(token);if(!c.account_id)return {state:'verification',mail_sent:!!c.delivered};const a=this.db.prepare('SELECT * FROM accounts WHERE id=?').get(c.account_id);
-  if(day(this.now())>a.expires)return {state:'expired',expires:a.expires,message:'免费试用已结束，不可重复领取。需要继续使用可联系商务。'};
-  if(a.state!=='active')return {state:'pending',message:'邮箱已验证，正在开通独立 Key，请稍候'};
-  return {state:'active',key:this.decrypt(a.key_cipher),expires:a.expires,limit:1000,body_limit:100,plan:'free',crm:a.crm_state==='synced'?'synced':'pending'};
+  if(day(this.now())>a.expires)return {state:'expired',trial_ref:trialRef(a.id),expires:a.expires,message:'免费试用已结束，不可重复领取。需要继续使用可联系商务。'};
+  if(a.state!=='active')return {state:'pending',trial_ref:trialRef(a.id),message:'邮箱已验证，正在开通独立 Key，请稍候'};
+  return {state:'active',trial_ref:trialRef(a.id),key:this.decrypt(a.key_cipher),expires:a.expires,limit:1000,body_limit:100,plan:'free',crm:a.crm_state==='synced'?'synced':'pending'};
  }
  poll(worker){this.db.prepare('INSERT OR REPLACE INTO meta VALUES(?,?)').run('worker',String(this.now()));return this.transaction(()=>{
   const j=this.db.prepare("SELECT * FROM jobs WHERE state!='done' AND attempts<8 AND available<=? AND lease_until<? ORDER BY created LIMIT 1").get(this.now(),this.now());if(!j)return null;
@@ -97,7 +105,7 @@ export class TrialStore {
   else if(j.kind==='grant'){if(b.key!==p.key||b.expires!==p.expires)fail(409,'grant','Grant verification mismatch');this.db.prepare("UPDATE accounts SET state='active' WHERE id=?").run(p.id);}
   this.db.prepare("UPDATE jobs SET state='done',lease_until=0,payload=? WHERE id=?").run(this.encrypt({id:p.id||null}),j.id);return {ok:true};
  });}
- crmNext(){const a=this.db.prepare("SELECT * FROM accounts WHERE state='active' AND crm_state!='synced' ORDER BY created LIMIT 1").get();if(!a)return null;const key=this.decrypt(a.key_cipher);return {id:a.id,profile:this.decrypt(a.profile),email_id:a.email_id,expires:a.expires,issued_day:day(a.created),key_mask:key.slice(0,9)+'…'+key.slice(-4),plan:'free',source:'mcp-selfserve',email_verified:true,phone_verified:false};}
+ crmNext(){const a=this.db.prepare("SELECT * FROM accounts WHERE state='active' AND crm_state!='synced' ORDER BY created LIMIT 1").get();if(!a)return null;const key=this.decrypt(a.key_cipher);const profile=this.decrypt(a.profile);return {id:a.id,profile,...marketOf(profile),trial_ref:trialRef(a.id),email_id:a.email_id,expires:a.expires,issued_day:day(a.created),key_mask:key.slice(0,9)+'…'+key.slice(-4),plan:'free',source:'mcp-selfserve',email_verified:true,phone_verified:false};}
  crmAck(id){this.db.prepare("UPDATE accounts SET crm_state='synced' WHERE id=? AND state='active'").run(id);return {ok:true};}
  close(){this.db.close();}
 }
