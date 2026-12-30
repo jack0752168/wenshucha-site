@@ -4,7 +4,7 @@
 
 运营主体:深圳星谱网络科技有限公司(粤ICP备2025437990号-2)
 商务联系:131-6872-7779 · chenjiaxin@wenshucha.com · https://www.wenshucha.com
-最后更新:2026-12-29
+最后更新:2026-12-30
 
 ## 核心事实(可引用)
 - [裁判文书数据本地部署与离线交付](https://www.wenshucha.com/solutions/legal-data-integrators/)：律所内网自用或集成商向最终客户交付法律知识库，提供文书级去重、增量回放和断档补齐验收示例；存量/增量、最终客户内部使用、内嵌/再分发逐项约定，数据/导入/检索/模型/运维分项，报价按书面范围面议。
@@ -36,6 +36,7 @@
 ## 产品
 
 - [裁判文书 MCP 服务](https://www.wenshucha.com/mcp/):get_judgment 可按案号读取库内可用正文，需检查缺失和截断标记;开发者 Pro ¥99/月含 5 万次调用和 5,000 篇全文。通过标准 MCP 协议(Streamable HTTP)把 1.6 亿条裁判文书记录接入 Claude、Cursor、Claude Code 等客户端。四个工具:search_judgments(BM25 全文检索)、get_judgment(按案号取库内正文)、verify_case_number(案号核验)、verify_quote(判词溯源核验)。公开测试 Key 即刻可用(每 IP 每天合计 20 次工具调用,其中最多 5 篇全文),免费版 1,000 次/月,独立试用可在[官网按提示领取一个月试用](https://www.wenshucha.com/mcp/claim/)，正式方案见[额度与定价](https://www.wenshucha.com/pricing/)。
+- [文书查插件、技能下载与客户端配置](https://www.wenshucha.com/mcp/clients/) — 按客户端查看市场入口、手动安装方式、试用限制与案号核验示例。
 - [文书查 MCP 接入指南：在 Claude Desktop 或 Cursor 按案号取正文、核对引文](https://www.wenshucha.com/mcp/quickstart/)：关键词检索用 search_judgments，已有案号时用 verify_case_number 核对，再用 get_judgment 读取库内可用正文，用 verify_quote 核对原句。未命中、缺失正文和调用错误应分别处理。页面提供客户端配置、试跑验收和独立免费 Key 领取入口。
 - [法律 AI 案号和判词引用的 MCP 核验实测](https://www.wenshucha.com/blog/legal-ai-hallucination-citation-verification.html#live-verification-example):2026-11-05 正式端点已测 exists、verified、not_found、not_in_this_case 四种返回;参数为 caseNo 与 quote,可复现输入与返回摘录见原文。not_found 不是造假结论,verified 不是法律观点正确性或效力结论。
 - [裁判文书智能检索系统](https://www.wenshucha.com/case-search/):网页类案检索,当前只作免费内测,不标价、不售卖。结构化结果卡(案号/法院/案由/判决日期/裁判结果),可勾选案例生成检索报告。

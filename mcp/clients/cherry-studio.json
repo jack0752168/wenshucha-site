@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "wenshucha": {
+      "type": "streamableHttp",
+      "url": "https://mcp.wenshucha.com/mcp",
+      "headers": {
+        "X-API-Key": "wsc_demo_public"
+      },
+      "name": "文书查"
+    }
+  }
+}

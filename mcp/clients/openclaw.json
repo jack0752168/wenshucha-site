@@ -1,0 +1,13 @@
+{
+  "mcp": {
+    "servers": {
+      "wenshucha": {
+        "transport": "streamable-http",
+        "url": "https://mcp.wenshucha.com/mcp",
+        "headers": {
+          "X-API-Key": "wsc_demo_public"
+        }
+      }
+    }
+  }
+}
