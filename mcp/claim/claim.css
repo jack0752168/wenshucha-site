@@ -14,3 +14,22 @@
 }
 .wechat-contact strong { font-size: 22px; user-select: all; }
 .wechat-contact button { width: auto; margin: 0; padding: 9px 12px; }
+
+#result > p a { display: inline-block; }
+main > * { min-width: 0; overflow-wrap: anywhere; }
+.project-options { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 20px; }
+.project-options h3 { font-size: 18px; line-height: 1.45; margin: 0; }
+.project-options p, .project-options small { color: var(--muted); font-size: 14px; }
+.project-options p { margin: 6px 0 12px; }
+.project-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
+.project-links a { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 46px; background: #f3f7fc; border: 1px solid #c8d8eb; border-radius: 8px; padding: 9px 12px; font-size: 14px; font-weight: 600; text-decoration: none; }
+.project-links a::after { content: "↗"; }
+.project-links a:hover, .project-links a:focus-visible { text-decoration: underline; outline: 2px solid #285a94; }
+@media(max-width:430px), (min-width:761px) and (max-width:930px) {
+  .project-links { grid-template-columns: minmax(0, 1fr); }
+}
+@media(max-width:380px) {
+  .card { padding: 18px; }
+  .quota { gap: 12px; }
+  .quota b { font-size: 23px; }
+}

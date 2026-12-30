@@ -26,9 +26,41 @@ header nav a{margin-left:18px;font-weight:400;font-size:14px;opacity:.85}
 .hero{background:linear-gradient(160deg,#0e1b2e,#16273f);color:#fff;padding:54px 0 48px}
 h1{font-family:"Songti SC",serif;font-size:32px;line-height:1.35;margin:0 0 14px}
 .hero p{font-size:17px;color:#cfd8e6;max-width:680px;margin:0 0 26px}
-.btns a{display:inline-block;text-decoration:none;font-weight:700;padding:12px 26px;border-radius:9px;margin:6px 10px 6px 0}
-.btn-gold{background:var(--accent);color:var(--navy)}
-.btn-ghost{border:1px solid #5b6b82;color:#fff}
+.routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.routes a{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:18px 15px 17px;border:1px solid #60748f;border-radius:10px;background:#203550;color:white;text-decoration:none;line-height:1.5}
+.routes a:first-child{background:#e5bf77;color:var(--navy);border-color:#e5bf77}
+.routes strong{font-size:17px;line-height:1.5;padding-right:16px}
+.routes a:after{position:absolute;right:15px;top:16px;content:"→";font-size:19px}
+.routes span{font-size:13px;opacity:.92}
+.routes a:hover,.routes a:focus-visible{outline:2px solid white;outline-offset:3px}
+.contacts{display:flex;gap:8px 24px;flex-wrap:wrap;margin-top:12px}
+.contacts a{padding:9px 0;color:#e1e8f0;font-size:14px;text-underline-offset:4px}
+.hero{padding-bottom:23px}
+.hero h1{font-size:29px;text-wrap:balance}
+.hero p{text-wrap:pretty}
+@media(max-width:800px){
+ .routes{grid-template-columns:minmax(0,1fr);gap:9px}
+ .routes a{padding:10px 38px 10px 15px;gap:1px}
+ .routes a:after{top:50%;transform:translateY(-50%)}
+ .hero{padding:25px 0 10px}
+ .hero p{font-size:15px;line-height:1.65;margin-bottom:16px}
+ .hero h1{font-size:clamp(21px,6vw,25px);letter-spacing:-.5px}
+ .wrap{padding-inline:16px}
+ .contacts{gap:0 18px;margin-top:6px}
+ .contacts a{font-size:13px;padding-block:11px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0}
+ .stats .stat{padding:12px 4px}
+ .stats .v{font-size:21px}
+ main,footer{overflow-wrap:anywhere}
+}
+@media(max-width:620px){
+ header{padding:8px 0 2px}
+ header .wrap{align-items:flex-start;flex-direction:column}
+ header nav{width:100%;display:flex;justify-content:space-between}
+ header nav a{font-size:13px;display:flex;align-items:center;min-height:37px;margin:0}
+ th,td{padding:10px;font-size:14px}
+ th:first-child{width:32%}
+}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:34px 0}
 .stat{background:#fff;border:1px solid #e6eaf0;border-radius:12px;padding:18px;text-align:center}
 .stat .v{font-size:26px;font-weight:800;color:var(--navy)}
@@ -55,6 +87,7 @@ footer a{color:#fff}
 }
 </style>
 <script src="/assets/funnel-v1.js" defer></script>
+<script src="/assets/buyer-routes.js?v=20261230" defer></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -65,10 +98,18 @@ footer a{color:#fff}
 <div class="hero"><div class="wrap">
   <h1>裁判文书数据 —— 1.6 亿条裁判文书记录 + API / MCP 数据接口</h1>
   <p>覆盖 1985–2025 年(主体 2010–2025)、刑事/民事/行政/执行/国家赔偿五大类的结构化裁判文书数据。源自中国裁判文书网公开数据,字段化、可检索、可回查(案号、法院、裁判日期)。提供数据库打包、REST API、MCP Server 三种交付方式。</p>
-  <div class="btns">
-    <a class="btn-gold" href="mailto:chenjiaxin@wenshucha.com?subject=%E8%A3%81%E5%88%A4%E6%96%87%E4%B9%A6%E6%95%B0%E6%8D%AE%2FAPI%20%E5%92%A8%E8%AF%A2&body=%E5%9B%A2%E9%98%9F%2F%E5%85%AC%E5%8F%B8%EF%BC%9A%0A%E9%9C%80%E6%B1%82%EF%BC%88%E5%85%A8%E9%87%8F%E6%89%93%E5%8C%85%2FAPI%2FMCP%EF%BC%89%EF%BC%9A%0A%E9%A2%84%E8%AE%A1%E8%B0%83%E7%94%A8%E9%87%8F%EF%BC%9A%0A">申请数据 / API 试用 →</a>
-    <a class="btn-ghost" href="tel:+8613168727779">📞 商务 131-6872-7779</a>
-  </div>
+  <nav class="routes" aria-label="选择裁判文书数据服务">
+    <a data-route="data_local" href="/solutions/legal-data-integrators/#sample-inquiry">
+      <strong>数据采购与本地部署</strong><span>咨询内网授权、离线更新和报价</span>
+    </a>
+    <a data-route="data_api" href="/solutions/legal-data-integration/">
+      <strong>企业 API 接入</strong><span>看 JSON 样品，核对系统字段</span>
+    </a>
+    <a data-route="data_trial" href="/mcp/claim/">
+      <strong>免费试用 MCP</strong><span>在 AI 工具里查案号、核对原文</span>
+    </a>
+  </nav>
+  <div class="contacts"><a href="mailto:chenjiaxin@wenshucha.com?subject=%E8%A3%81%E5%88%A4%E6%96%87%E4%B9%A6%E6%95%B0%E6%8D%AE%2FAPI%20%E5%92%A8%E8%AF%A2&body=%E5%9B%A2%E9%98%9F%2F%E5%85%AC%E5%8F%B8%EF%BC%9A%0A%E9%9C%80%E6%B1%82%EF%BC%88%E5%85%A8%E9%87%8F%E6%89%93%E5%8C%85%2FAPI%2FMCP%EF%BC%89%EF%BC%9A%0A%E9%A2%84%E8%AE%A1%E8%B0%83%E7%94%A8%E9%87%8F%EF%BC%9A%0A">邮件咨询</a><a href="tel:+8613168727779">商务电话 131-6872-7779</a></div>
 </div></div>
 
 <main class="wrap">

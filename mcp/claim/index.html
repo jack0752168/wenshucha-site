@@ -5,10 +5,11 @@
 <title>免费领取一个月 MCP · 文书查</title>
 <meta name="description" content="填写姓名、电话及公司，验证邮箱后自助领取文书查MCP独立免费Key，有效期一个月，可检索案例及读取裁判文书正文。">
 <link rel="canonical" href="https://www.wenshucha.com/mcp/claim/">
-<link rel="stylesheet" href="claim.css?v=20261204"><script src="claim.js?v=20261204" defer></script>
+<link rel="stylesheet" href="claim.css?v=20261230"><script src="claim.js?v=20261204" defer></script>
 <script defer src="/assets/funnel-v1.js"></script>
 <script defer src="/assets/buyer-intent.js?v=20261228"></script>
 <script src="/assets/mcp-market.js?v=20261229b" defer></script>
+<script src="/assets/buyer-routes.js?v=20261230" defer></script>
 </head><body>
 <header><a href="/">文书查</a><a href="/mcp/quickstart/">接入文档</a></header>
 <main>
@@ -47,7 +48,19 @@
 <div id="result" hidden><h2 tabindex="-1">领取成功</h2><p id="receipt-ref" hidden></p><p>免费版有效期至 <strong id="expiry"></strong>（含当天），到期自动停用。</p><label for="key">您的专属 Key</label><textarea id="key" readonly rows="2" spellcheck="false"></textarea><button id="copy-key" type="button">复制 Key</button>
 <p class="small">请自行保存，不要公开。再次验证同一邮箱可取回原 Key，不会重置试用期限。</p>
 <label for="client">选择客户端配置</label><select id="client"><option value="cursor">Cursor</option><option value="claude-code">Claude Code</option><option value="desktop">Claude Desktop（需 Node.js）</option></select>
-<textarea id="config" readonly rows="12" spellcheck="false"></textarea><button class="secondary" id="copy-config" type="button">复制配置</button><p><a href="/mcp/quickstart/">查看客户端配置</a> · <a href="/mcp/connect/#chatgpt">在 ChatGPT 中使用</a></p></div>
+<textarea id="config" readonly rows="12" spellcheck="false"></textarea><button class="secondary" id="copy-config" type="button">复制配置</button><p><a href="/mcp/quickstart/">查看客户端配置</a> · <a href="/mcp/connect/#chatgpt">在 ChatGPT 中使用</a></p>
+<aside class="project-options" aria-labelledby="project-title">
+  <h3 id="project-title">需要企业接入或授权？</h3>
+  <p>选择用途，了解样品和报价。是否询价不影响试用。</p>
+  <div class="project-links">
+    <a data-route="claim_team" href="/solutions/legal-data-integration/#inquiry" target="_blank" rel="noopener noreferrer">团队 API 接入</a>
+    <a data-route="claim_product" href="/solutions/legal-data-integrators/#sample-inquiry" target="_blank" rel="noopener noreferrer">法律 AI 产品授权</a>
+    <a data-route="claim_local" href="/solutions/legal-data-integrators/#sample-inquiry" target="_blank" rel="noopener noreferrer">企业内网部署</a>
+    <a data-route="claim_bulk" href="/solutions/legal-data-integration/#inquiry" target="_blank" rel="noopener noreferrer">批量数据采购</a>
+  </div>
+  <small>在新窗口打开。项目授权范围另行确认，询价时无需提供 Key。</small>
+</aside>
+</div>
 <p id="message" role="status" aria-live="polite"></p>
 </section>
 <section class="privacy" id="privacy"><h2>资料使用说明</h2><p>运营主体：深圳星谱网络科技有限公司。姓名、电话、公司及邮箱用于验证领取、独立 Key 开通、接入支持及试用回访，开通成功后记录至客户台账。可选的平台来源根据链接标记或来源网站预填，也可更正或清空。来源用于核对试用及后续付费渠道，不影响领取。电话与公司信息为自行填写，邮箱通过验证码验证。不要求密码或付款信息，也不自动订阅营销邮件。</p><p>如需查询、更正或删除所提交资料，请联系 <a href="mailto:chenjiaxin@wenshucha.com">chenjiaxin@wenshucha.com</a>。删除申请将按处理需要核对身份。<a href="/pricing/">查看更高额度方案</a>。</p></section>
