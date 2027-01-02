@@ -33,3 +33,26 @@ main > * { min-width: 0; overflow-wrap: anywhere; }
   .quota { gap: 12px; }
   .quota b { font-size: 23px; }
 }
+
+.key-help { display:inline-block; padding:7px 0; font-weight:600; text-underline-offset:4px }
+#result h2 { margin-bottom:0 }
+#result > p.small { margin:7px 0 16px }
+.setup { padding:18px; background:#f3f7fc; border:1px solid #c8d8eb; border-radius:12px }
+.setup h3 { margin:0; font-size:19px; line-height:1.4 }
+.setup label { margin-top:9px; color:#3d5876 }
+.setup ol { margin:13px 0 10px; padding-left:1.35em }
+.setup li { padding-left:2px; margin:5px 0 }
+.setup li::marker { color:#285a94; font-weight:bold }
+.setup code { overflow-wrap:anywhere; font-size:.9em }
+.setup p { margin:10px 0 }
+.setup a { font-size:14px; text-underline-offset:3px; font-weight:600 }
+.copy-actions { display:flex; flex-wrap:wrap; gap:9px; margin:14px 0 7px }
+.copy-actions button { margin:0; flex:1 1 142px; padding:12px 9px }
+.copy-actions button:not(.secondary) { background:#142f50; color:white }
+#copy-feedback { font-size:14px; color:#195740; font-weight:600; margin:8px 0 }
+#copy-feedback:empty { margin:0 }
+.private { margin:0; font-size:14px; color:#285a94 }
+.private summary { padding:10px 0; cursor:pointer }
+.private label { margin:0 }
+.try-it { border-left:3px solid var(--gold); padding:0 0 0 12px; margin:18px 0; font-size:15px }
+@media(max-width:400px){ .setup { padding:13px } .setup li { font-size:15px } }

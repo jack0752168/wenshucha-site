@@ -54,23 +54,57 @@ async function request(path, body) {
     return data;
 }
 
+const guides = {
+    workbuddy: ['connect/#workbuddy', 'WorkBuddy'],
+    claude: ['connect/#claude', 'Claude'],
+    chatgpt: ['connect/#chatgpt', 'ChatGPT'],
+    cursor: ['quickstart/#cursor', 'Cursor'],
+    'claude-code': ['quickstart/#claude-code', 'Claude Code'],
+    desktop: ['quickstart/#claude-desktop', 'Claude Desktop'],
+    other: ['connect/#more', '其他客户端'],
+};
+let suggested = false;
 function config() {
     if (panel !== 'result' || current?.state !== 'active') return;
+    if (!suggested) {
+        // A channel is a hint only. Never change the submitted attribution.
+        const hint = $('mcp-market')?.value;
+        if (!$('client').value && Object.hasOwn(guides, hint)) $('client').value = hint;
+        suggested = true;
+    }
+    const choice = $('client').value;
+    for (const part of document.querySelectorAll('[data-help]')) {
+        part.hidden = !part.dataset.help.split(' ').includes(choice);
+    }
+    const [path, name] = guides[choice] || ['connect/#where', '各客户端'];
+    $('client-guide').href = '/mcp/' + path;
+    $('client-guide').textContent = '查看 ' + name + ' 接入步骤 ↗';
+    $('copy-feedback').textContent = '';
+    $('private-key').open = $('private-config').open = false;
     const {key} = current;
     const url = 'https://mcp.wenshucha.com/mcp';
     const headers = {'x-api-key': key};
     let server;
-    switch ($('client').value) {
+    switch (choice) {
+        case 'workbuddy':
+            server = {type: 'streamableHttp', url, headers: {Authorization: 'Bearer ' + key}, timeout: 60000};
+            break;
         case 'desktop':
             server = {command: 'npx', args: ['-y', 'mcp-remote', url, '--header', 'x-api-key:' + key]};
             break;
         case 'claude-code':
             server = {type: 'http', url, headers};
             break;
-        default:
+        case 'cursor':
             server = {url, headers};
+            break;
     }
-    $('config').value = JSON.stringify({mcpServers: {wenshucha: server}}, null, 2);
+    $('config').value = server ? JSON.stringify({mcpServers: {wenshucha: server}}, null, 2) : '';
+    $('private-config').hidden = $('copy-config').hidden = !server;
+    const direct = !server || choice === 'workbuddy';
+    $('copy-key').classList.toggle('secondary', !direct);
+    $('copy-config').classList.toggle('secondary', direct);
+    $('copy-config').textContent = direct ? '复制手动配置' : '复制完整配置';
 }
 
 function display(data) {
@@ -179,13 +213,21 @@ $('back').addEventListener('click', () => {
 
 $('client').addEventListener('change', config);
 async function copyField(id) {
+    if (panel !== 'result' || current?.state !== 'active' || !$(id).value) return;
+    const choice = $('client').value;
     try {
         await navigator.clipboard.writeText($(id).value);
-        message('已复制，请妥善保存。');
+        if (choice !== $('client').value) return;
+        $('copy-feedback').textContent = id === 'config'
+            ? '已复制含密钥的配置，请只粘贴到本机 MCP 配置中。'
+            : choice === 'workbuddy' ? '已复制。请粘贴到「连接文书查」的 API Key 栏。'
+            : '密钥已复制。请粘贴到授权或配置窗口，勿发到聊天中。';
     } catch {
+        if (choice !== $('client').value) return;
+        $('private-' + id).open = true;
         $(id).focus();
         $(id).select();
-        message('请长按或使用复制快捷键复制所选内容。');
+        $('copy-feedback').textContent = '自动复制不可用，请长按或使用复制快捷键复制所选内容。';
     }
 }
 $('copy-key').addEventListener('click', () => copyField('key'));

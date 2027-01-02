@@ -5,7 +5,7 @@
 <title>免费领取一个月 MCP · 文书查</title>
 <meta name="description" content="填写姓名、电话及公司，验证邮箱后自助领取文书查MCP独立免费Key，有效期一个月，可检索案例及读取裁判文书正文。">
 <link rel="canonical" href="https://www.wenshucha.com/mcp/claim/">
-<link rel="stylesheet" href="claim.css?v=20261230"><script src="claim.js?v=20261204" defer></script>
+<link rel="stylesheet" href="claim.css?v=20270102a"><script src="claim.js?v=20270102a" defer></script>
 <script defer src="/assets/funnel-v1.js"></script>
 <script defer src="/assets/buyer-intent.js?v=20261228"></script>
 <script src="/assets/mcp-market.js?v=20261229b" defer></script>
@@ -14,9 +14,10 @@
 <header><a href="/">文书查</a><a href="/mcp/quickstart/">接入文档</a></header>
 <main>
 <section class="intro"><p class="eyebrow">文书查 MCP</p><h1>免费领一个月，<br>连接裁判文书正文。</h1><p>填写资料并验证邮箱，按提示添加 Jack 微信，再回到本页复制专属 Key。免费版一个月有效，无需付款。</p>
+<a class="key-help" href="/mcp/connect/#where" target="_blank" rel="noopener noreferrer">已有密钥，应该填在哪里？ <span aria-hidden="true">↗</span></a>
 <div class="quota"><span><b>1,000</b> 次工具调用 / 月</span><span><b>100</b> 次正文读取 / 月</span></div>
 <p class="small">正文读取计入工具调用；同一篇重复读取会重复计次。额度按自然月每月 1 日重置，有效期内可使用。同一邮箱或手机号仅可领取一次。</p>
-<ul><li>案例检索与库内正文读取</li><li>案号核验与判词核验</li><li>支持 Claude Code、Cursor 等 MCP 客户端</li></ul>
+<ul><li>案例检索与库内正文读取</li><li>案号核验与判词核验</li><li>支持 WorkBuddy、Claude Code、Cursor 等客户端</li></ul>
 <p class="small">库内正文按记录提供；部分文书源头缺失或不完整会标注。核验结果表示库内匹配。</p></section>
 <section class="card" aria-label="免费领取表单">
 <div id="start"><h2>填写资料，验证邮箱</h2><p class="muted">请填写真实联系方式，便于接入支持与试用回访。</p>
@@ -45,10 +46,46 @@
 <button id="continue-claim" type="button">继续，查看我的 Key</button>
 </div>
 <div id="waiting" hidden><h2>正在开通您的独立 Key</h2><p>邮箱验证已通过，请稍候，页面会自动显示领取结果。</p></div>
-<div id="result" hidden><h2 tabindex="-1">领取成功</h2><p id="receipt-ref" hidden></p><p>免费版有效期至 <strong id="expiry"></strong>（含当天），到期自动停用。</p><label for="key">您的专属 Key</label><textarea id="key" readonly rows="2" spellcheck="false"></textarea><button id="copy-key" type="button">复制 Key</button>
-<p class="small">请自行保存，不要公开。再次验证同一邮箱可取回原 Key，不会重置试用期限。</p>
-<label for="client">选择客户端配置</label><select id="client"><option value="cursor">Cursor</option><option value="claude-code">Claude Code</option><option value="desktop">Claude Desktop（需 Node.js）</option></select>
-<textarea id="config" readonly rows="12" spellcheck="false"></textarea><button class="secondary" id="copy-config" type="button">复制配置</button><p><a href="/mcp/quickstart/">查看客户端配置</a> · <a href="/mcp/connect/#chatgpt">在 ChatGPT 中使用</a></p>
+<div id="result" hidden><h2 tabindex="-1">领取成功</h2><p class="small">免费试用至 <strong id="expiry"></strong>（含当天）</p>
+<div class="setup">
+<h3>密钥填在哪里？</h3>
+<label for="client">选择您使用的软件</label>
+<select id="client">
+<option value="">请选择客户端</option>
+<option value="workbuddy">WorkBuddy</option>
+<option value="chatgpt">ChatGPT</option>
+<option value="claude">Claude（远程连接器）</option>
+<option value="cursor">Cursor</option>
+<option value="claude-code">Claude Code</option>
+<option value="desktop">Claude Desktop（本地配置，需 Node.js）</option>
+<option value="other">其他客户端</option>
+</select>
+<div id="client-steps" aria-live="polite">
+<div data-help=""><p>在这里复制专属密钥，再到您使用的软件里填写。请勿把密钥发到对话框、邮件或截图中。</p></div>
+<div data-help="workbuddy" hidden>
+<ol><li>复制下方密钥，在电脑端 WorkBuddy 左侧打开「专家·技能·连接器」，选<strong>「连接器」</strong>。</li>
+<li>搜索「文书查」，点连接器卡片右上角的<strong>「＋」</strong>。</li>
+<li>在「连接文书查」窗口的 <strong>API Key</strong> 一栏粘贴密钥，替换已有值，再确认连接。</li></ol>
+<p class="small">已显示「去对话」？先试用现有连接。只有助手聊天框时，请回到「连接器」页签。</p>
+</div>
+<div data-help="chatgpt claude" hidden><p>添加远程连接器，服务器地址填 <code>https://mcp.wenshucha.com/chatgpt/mcp</code>，选择 OAuth。</p><p>点击「连接」后，在 <strong>mcp.wenshucha.com</strong> 的授权页粘贴专属密钥，再确认返回。不要填在 Client Secret 或对话框里。</p></div>
+<div data-help="cursor" hidden><p>将下面的配置合并到本机 <code>~/.cursor/mcp.json</code> 的 <code>mcpServers</code>。已有文书查配置时，只替换 <code>headers</code> 下的 <strong>x-api-key</strong> 值。</p></div>
+<div data-help="claude-code" hidden><p>文书查的密钥在配置的 <code>headers</code> → <strong>x-api-key</strong>。将下方配置合并到本地项目的 <code>.mcp.json</code>，请勿提交到代码仓库。用 <code>/mcp</code> 查看连接。</p></div>
+<div data-help="desktop" hidden><p>在「设置 → 开发者」编辑本机 <code>claude_desktop_config.json</code>。下方配置已包含密钥，合并到 <code>mcpServers</code> 后重启客户端。</p></div>
+<div data-help="other" hidden><p>如客户端支持自定义请求头，服务地址填 <code>https://mcp.wenshucha.com/mcp</code>，请求头名称填 <strong>x-api-key</strong>，值填专属密钥。仅支持 OAuth 时请先查阅指南。</p></div>
+</div>
+<a id="client-guide" href="/mcp/connect/#where" target="_blank" rel="noopener noreferrer">查看各客户端步骤 ↗</a>
+</div>
+<div class="copy-actions">
+<button id="copy-key" type="button">复制专属密钥</button>
+<button id="copy-config" type="button" hidden>复制配置</button>
+</div>
+<p id="copy-feedback" role="status" aria-live="polite"></p>
+<details class="private" id="private-key"><summary>查看专属密钥</summary><label for="key">您的专属 Key</label><textarea id="key" readonly rows="2" spellcheck="false" autocomplete="off"></textarea></details>
+<details class="private" id="private-config" hidden><summary>查看手动配置（含密钥）</summary><label for="config">完整配置，请勿公开或覆盖其他服务</label><textarea id="config" readonly rows="10" spellcheck="false" autocomplete="off"></textarea></details>
+<p class="small">请勿分享密钥或配置。用原邮箱重新验证即可取回密钥，试用期不变。</p>
+<p class="try-it"><strong>连接后试一句</strong><br>请用文书查检索买卖合同纠纷，列出 3 个案例。</p>
+<p class="small" id="receipt-ref" hidden></p>
 <aside class="project-options" aria-labelledby="project-title">
   <h3 id="project-title">需要企业接入或授权？</h3>
   <p>选择用途，了解样品和报价。是否询价不影响试用。</p>
